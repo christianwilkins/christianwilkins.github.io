@@ -14,22 +14,13 @@ test("booking and direct email use Forgepeak throughout the portfolio", async ({
   await expect(page.locator('a[href*="cal.com/"]')).toHaveCount(0);
 });
 
-test("reduced motion keeps the still artwork and the terminal link", async ({ page }) => {
+test("reduced motion keeps the still artwork", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator(".glass-scene canvas")).toHaveAttribute("data-ready", "false");
   await expect(page.getByRole("button", { name: "Pause background animation" })).toHaveCount(0);
-  await page.getByRole("link", { name: "Terminal", exact: true }).click();
-  await expect(page).toHaveURL(/\/terminal$/);
-  await expect(page.getByRole("log")).toContainText("help");
-  const command = page.getByRole("textbox", { name: "Terminal command" });
-  await command.fill("contact");
-  await command.press("Enter");
-  await expect(page.getByRole("log")).toContainText("calendar.google.com");
-  await command.fill("open projects");
-  await command.press("Enter");
-  await expect(page).toHaveURL(/\/projects$/);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(".outro a")).toHaveCount(1);
+  await expect(page.locator(".outro a")).toHaveAttribute("href", "#intro");
 });
 
 test("selected projects open directly and their details toggle", async ({ page }) => {
@@ -45,28 +36,14 @@ test("selected projects open directly and their details toggle", async ({ page }
   await expect(project.getByRole("heading", { name: "Highlights" })).toBeVisible();
 });
 
-test("terminal and editor share persistent settings and reset", async ({ page }) => {
-  await page.goto("/");
+test("appearance settings persist across pages and reset", async ({ page }) => {
+  await page.goto("/lab");
   const html = page.locator("html");
-  await page.getByRole("link", { name: "Terminal", exact: true }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: /Terminal/ })).toBeAttached();
-  const field = page.getByRole("textbox", { name: "Terminal command" });
-  await field.fill("style preset tide");
-  await field.press("Enter");
-  await expect(html).toHaveAttribute("data-palette", "tide");
-  await field.fill("style motion still");
-  await field.press("Enter");
-  await expect(html).toHaveAttribute("data-motion", "still");
   await page.getByRole("button", { name: "Open style settings" }).click();
   const dialog = page.getByRole("dialog", { name: "Style settings" });
-  await expect(dialog.getByRole("button", { name: "Still" })).toHaveAttribute("aria-pressed", "true");
+  await dialog.getByRole("button", { name: "Still" }).click();
   await dialog.getByRole("button", { name: "Silver" }).click();
   await dialog.getByLabel("Close style settings").click();
-  await field.fill("status");
-  await field.press("Enter");
-  await expect(page.getByRole("log")).toContainText("Palette: silver");
-  await expect(page.getByRole("log")).toContainText("Motion: still");
   await page.getByRole("link", { name: "Christian Wilkins home" }).click();
   await expect(page.locator(".opening")).toBeVisible();
   await page.reload();
@@ -79,20 +56,19 @@ test("terminal and editor share persistent settings and reset", async ({ page })
   await expect(html).toHaveAttribute("data-motion", "full");
 });
 
-test("command shortcuts, history, clearing and direct terminal route", async ({ page }) => {
-  await page.goto("/terminal");
-  await page.getByRole("button", { name: /Get in touch/ }).click();
-  const log = page.getByRole("log");
-  await expect(log.getByRole("link", { name: /Book a call/i })).toHaveAttribute("href", /^https:\/\/calendar.google.com/);
-  const command = page.getByRole("textbox", { name: "Terminal command" });
-  await command.press("ArrowUp");
-  await expect(command).toHaveValue("contact");
-  await command.press("ArrowDown");
-  await expect(command).toHaveValue("");
-  await page.getByRole("button", { name: "Clear terminal" }).click();
-  await page.getByRole("button", { name: /Read my writing/ }).click();
-  await expect(page).toHaveURL(/\/thoughts$/);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://chriswiki.com/thoughts");
+test("retired terminal URLs return home and no navigation points to them", async ({ page }) => {
+  for (const path of ["/terminal", "/terminal/"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(new URL("/", page.url()).href);
+    await expect(page.locator(".opening")).toBeVisible();
+    await expect(page.locator('a[href*="/terminal"]')).toHaveCount(0);
+  }
+  for (const path of ["/lab", "/projects"]) {
+    await page.goto(path);
+    await expect(page.getByRole("navigation", { name: "Footer navigation" })).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(/terminal/i);
+    await expect(page.locator('a[href*="/terminal"]')).toHaveCount(0);
+  }
 });
 
 test("the portfolio uses native section links and an optional animated scene", async ({ page, isMobile }) => {

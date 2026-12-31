@@ -112,7 +112,6 @@ export default function Home() {
         </div>
         <footer className="outro">
           <span>© {new Date().getFullYear()} Christian Wilkins</span>
-          <Link href="/terminal">Terminal</Link>
           <a href="#intro">Back to top <PiArrowUp /></a>
         </footer>
       </section>

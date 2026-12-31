@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PiArrowUpRight, PiBooks, PiGraduationCap, PiChats, PiDatabase, PiTerminalWindow, PiCloud, PiForkKnife, PiBarbell } from "react-icons/pi";
+import { PiArrowUpRight, PiBooks, PiGraduationCap, PiChats, PiDatabase, PiCloud, PiForkKnife, PiBarbell } from "react-icons/pi";
 import { siteConfig } from "@/data/siteConfig";
 
 const labDescription = "Fun Stuff by Christian Wilkins with practical tools for product design, UI systems, and workflow testing.";
 
 const experiments = [
-  { title: "Terminal", description: "Explore this site and change its style from a terminal.", href: "/terminal", Icon: PiTerminalWindow },
   { title: "Learning Hub", description: "Lessons in UI systems, state and interaction design.", href: "/lab/learning", Icon: PiGraduationCap },
   { title: "Recipes", description: "Scale recipes, check nutrition and share a grocery list.", href: "https://recipes.chriswiki.com/", Icon: PiForkKnife },
   { title: "Exercise", description: "An alternating full-body workout with exercise swaps.", href: "https://exercise.chriswiki.com/", Icon: PiBarbell },

@@ -18,7 +18,6 @@ import LabFaqPage, { metadata as LabFaqPageMeta } from "@/app/lab/faq/page";
 import LearningPage, { metadata as LearningPageMeta } from "@/app/lab/learning/page";
 import VibeCodersGuidePage, { metadata as VibeCodersGuidePageMeta } from "@/app/lab/learning/vibe-coders-guide/page";
 import VibeArcPage, { generateMetadata, generateStaticParams } from "@/app/lab/learning/vibe-coders-guide/[arc]/page";
-import TerminalPage, { metadata as TerminalPageMeta } from "@/app/terminal/page";
 import { InsightPostPage } from "@/routes/InsightPostPage";
 import { ThoughtPostPage } from "@/routes/ThoughtPostPage";
 import { CloudflarePendingPage } from "@/routes/CloudflarePendingPage";
@@ -44,7 +43,6 @@ export const pages: Record<string, { title?: unknown; description?: unknown }> =
   "/lab/faq": LabFaqPageMeta,
   "/lab/learning": LearningPageMeta,
   "/lab/learning/vibe-coders-guide": VibeCodersGuidePageMeta,
-  "/terminal": TerminalPageMeta,
   ...Object.fromEntries(generateStaticParams().map(params => [
     "/lab/learning/vibe-coders-guide/" + params.arc, generateMetadata({ params }),
   ])),
@@ -88,7 +86,7 @@ export default function Interior() {
         <Route path="/lab/learning/vibe-coders-guide/:arc" element={<VibeArcRoute />} />
         <Route path="/lab/books" element={<CloudflarePendingPage feature="Library" />} />
         <Route path="/lab/supabase-tester/*" element={<CloudflarePendingPage feature="Supabase tester" />} />
-        <Route path="/terminal" element={<TerminalPage />} />
+        <Route path="/terminal" element={<Navigate to="/" replace />} />
         <Route path="/articles" element={<Navigate to="/insights" replace />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

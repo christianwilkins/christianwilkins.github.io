@@ -11,7 +11,7 @@ export function pageInfo(path: string, pages: Pages) {
     title: String(page?.title ?? siteConfig.title),
     description: String(page?.description ?? siteConfig.shortDescription),
     url: siteConfig.url + (route === "/" ? "" : route),
-    robots: route === "/terminal" || !page ? "noindex, follow" : "index, follow",
+    robots: page ? "index, follow" : "noindex, follow",
   };
 }
 

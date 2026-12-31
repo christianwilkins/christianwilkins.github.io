@@ -28,7 +28,6 @@ Use four control groups and keep everything else derived from them.
    - motion
    - link
    - case
-   - terminal
 
 ## Rules
 - Presets are combinations of existing primitives, not one off CSS forks.
@@ -39,7 +38,7 @@ Use four control groups and keep everything else derived from them.
 
 ## Existing presets in this model
 - chimero: foundation + structure default
-- signal: high contrast terminal leaning foundation and behavior
+- signal: high contrast foundation and behavior
 - legacy: print inspired foundation and softer structure
 - amodei: restrained editorial foundation
 - barbie: bright palette recipe with preset scoped expressive typography treatment
@@ -47,7 +46,6 @@ Use four control groups and keep everything else derived from them.
 ## Integration status
 - Shared style option definitions now live in `src/lib/style-config.ts`
 - Control groups are defined in `src/lib/style-config.ts`
-- Terminal and drawer should both read from the shared config
 - Preset scoped overrides should use `data-preset`
 
 ## Next cleanup passes

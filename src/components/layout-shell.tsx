@@ -62,7 +62,7 @@ function Header() {
 export function LayoutShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const home = pathname === "/";
-  const wide = pathname.startsWith("/lab") || pathname === "/terminal" || pathname === "/projects";
+  const wide = pathname.startsWith("/lab") || pathname === "/projects";
   useEffect(() => {
     if (!window.location.hash) window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
@@ -80,7 +80,6 @@ export function LayoutShell({ children }: { children: ReactNode }) {
           <nav aria-label="Footer navigation">
             <Link href="/about">About</Link>
             <Link href="/consulting">Consulting</Link>
-            <Link href="/terminal">Terminal</Link>
             <Link href="/contact">Contact</Link>
           </nav>
         </footer>}

@@ -87,7 +87,7 @@ export const projects: Project[] = [
   {
     id: "portfolio",
     title: "Personal portfolio",
-    summary: "A scrolling portfolio with a custom WebGL ribbon and a working terminal.",
+    summary: "A portfolio where scrolling moves the camera around three glass sculptures rendered in WebGL.",
     description: "Designed a clean visual system, built modular components, and optimized layout for clarity and responsiveness.",
     image: "",
     technologies: ["Vite", "React", "Three.js", "Tailwind CSS"],
