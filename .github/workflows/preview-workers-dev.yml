@@ -1,4 +1,4 @@
-name: Portfolio Workers preview
+name: Portfolio development preview
 
 on:
   push:
@@ -32,20 +32,29 @@ jobs:
           npm run build
           sed -i '1a\  X-Robots-Tag: noindex, nofollow' dist/_headers
           npx --no-install wrangler deploy --config wrangler.preview.toml --dry-run
-      - name: Publish isolated development Worker
+      - name: Publish the workers-dev branch preview
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          # Keep the existing Pages credential scoped to Pages.
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          USE_WORKERS: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN != '' }}
         run: |
           set -eo pipefail
           test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN" || exit 1
-          npx --no-install wrangler deploy --config wrangler.preview.toml | tee "$RUNNER_TEMP/preview.log"
-          url=$(grep -Eo 'https://chriswiki-portfolio-3d-dev\.[A-Za-z0-9-]+\.workers\.dev' "$RUNNER_TEMP/preview.log" | tail -1)
+          if [[ "$USE_WORKERS" == "true" ]]; then
+            npx --no-install wrangler deploy --config wrangler.preview.toml | tee "$RUNNER_TEMP/preview.log"
+            url=$(grep -Eo 'https://chriswiki-portfolio-3d-dev\.[A-Za-z0-9-]+\.workers\.dev' "$RUNNER_TEMP/preview.log" | tail -1)
+          else
+            npx --no-install wrangler pages deploy dist --project-name chriswiki --branch workers-dev --commit-hash "$GITHUB_SHA" | tee "$RUNNER_TEMP/preview.log"
+            url=$(grep -Eo 'https://[0-9a-f]+\.chriswiki\.pages\.dev' "$RUNNER_TEMP/preview.log" | head -1)
+          fi
           echo "PREVIEW_URL=$url" >> "$GITHUB_ENV"
       - name: Verify the published application
         run: |
+          test -n "$PREVIEW_URL"
           for path in / /projects; do
             curl -fsSL --max-time 20 --retry 6 --retry-all-errors "$PREVIEW_URL$path" -o "$RUNNER_TEMP/page.html"
-            grep -q "https://chriswiki.com${path%/}\"" "$RUNNER_TEMP/page.html"
+            grep -Fq "href=\"https://chriswiki.com${path%/}\"" "$RUNNER_TEMP/page.html"
+            grep -Fq "$(basename dist/assets/index-*.js)" "$RUNNER_TEMP/page.html"
           done
           echo "Verified preview at [$PREVIEW_URL]($PREVIEW_URL)" >> "$GITHUB_STEP_SUMMARY"
