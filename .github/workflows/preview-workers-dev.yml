@@ -65,4 +65,6 @@ jobs:
             curl -fsSL --max-time 60 --retry 3 "$PREVIEW_URL/media/$file" -o "$RUNNER_TEMP/$file"
             cmp "dist/media/$file" "$RUNNER_TEMP/$file"
           done
+          curl -fsSL --max-time 20 --retry 3 --range -1024 "$PREVIEW_URL/media/portfolio.mp4" -o "$RUNNER_TEMP/end.bin"
+          tail -c 1024 dist/media/portfolio.mp4 | cmp - "$RUNNER_TEMP/end.bin"
           echo "Verified preview at [$PREVIEW_URL]($PREVIEW_URL)" >> "$GITHUB_STEP_SUMMARY"
