@@ -67,8 +67,18 @@
       <div role="status"></div>
       <dialog aria-labelledby="dialog-title">
         <form method="dialog"><h2 id="dialog-title">Embed film</h2><button aria-label="Close"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></form>
+        <div id="formats" role="group" aria-label="Embed format">
+          <button data-format="player" aria-pressed="true">Player</button>
+          <button data-format="gif" aria-pressed="false">GIF</button>
+          <button data-format="mp4" aria-pressed="false">MP4 loop</button>
+        </div>
+        <div id="preview"></div>
+        <p id="hint"></p>
         <textarea aria-label="Code to copy" readonly spellcheck="false"></textarea>
-        <button id="copy">Copy embed code</button>
+        <div class="actions">
+          <button id="copy">Copy embed code</button>
+          <a id="save" download hidden></a>
+        </div>
       </dialog>
     </main>
   </body>

@@ -61,7 +61,7 @@ jobs:
           done
           curl -fsSL --max-time 20 --retry 6 --retry-all-errors "$PREVIEW_URL/film" -o "$RUNNER_TEMP/film.html"
           grep -Fq "$(basename dist/assets/film-*.js)" "$RUNNER_TEMP/film.html"
-          for file in portfolio-card.jpg portfolio-poster.jpg portfolio.mp4; do
+          for file in portfolio-card.jpg portfolio-poster.jpg portfolio.mp4 portfolio-loop.gif portfolio-loop.mp4 portfolio-loop.jpg; do
             curl -fsSL --max-time 60 --retry 6 --retry-all-errors "$PREVIEW_URL/media/$file" -o "$RUNNER_TEMP/$file"
             cmp "dist/media/$file" "$RUNNER_TEMP/$file"
           done
