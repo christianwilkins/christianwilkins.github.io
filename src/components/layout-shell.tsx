@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PiList, PiX } from "react-icons/pi";
+import { PiList, PiSlidersHorizontal, PiX } from "react-icons/pi";
 import { isNavItemActive, primaryNavItems } from "@/data/navigation";
 import { StyleSettingsDrawer } from "./style-settings-drawer";
 import { BookCall } from "./contact-links";
@@ -33,6 +33,7 @@ function Navigation({ close }: { close?: () => void }) {
 
 function Header() {
   const home = usePathname() === "/";
+  const appearance = useRef<HTMLDialogElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
   const close = () => menu.current?.close();
   return (
@@ -45,7 +46,7 @@ function Header() {
       </a>
       <Navigation />
       <div className="tools">
-        <StyleSettingsDrawer />
+        <StyleSettingsDrawer dialog={appearance} />
         <BookCall />
         <button className="menu-button" aria-label="Open navigation menu" onClick={() => menu.current?.showModal()}>
           <PiList size={24} />
@@ -54,6 +55,10 @@ function Header() {
       <dialog className="menu-panel" ref={menu} onClick={e => { if (e.target === menu.current) close(); }}>
         <button aria-label="Close navigation menu" onClick={close}><PiX size={24} /></button>
         <Navigation close={close} />
+        <button className="menu-appearance" aria-label="Open style settings" aria-haspopup="dialog"
+          onClick={() => { close(); appearance.current?.showModal(); }}>
+          <PiSlidersHorizontal size={20} /> Appearance
+        </button>
       </dialog>
     </header>
   );
@@ -64,7 +69,9 @@ export function LayoutShell({ children }: { children: ReactNode }) {
   const home = pathname === "/";
   const wide = pathname.startsWith("/lab") || pathname === "/projects";
   useEffect(() => {
-    if (!window.location.hash) window.scrollTo({ top: 0, behavior: "instant" });
+    if (!window.location.hash && !document.querySelector(".work-stage")) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
   }, [pathname]);
 
   return (

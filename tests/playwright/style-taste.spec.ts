@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { openAppearance } from "./appearance";
 
 test("the three finishes share independent mode and motion controls", async ({ page }) => {
   await page.goto("/");
-  const open = page.getByRole("button", { name: "Open style settings" });
   const dialog = page.getByRole("dialog", { name: "Style settings" });
   const html = page.locator("html");
-  await open.click();
+  await openAppearance(page);
   const finishes = dialog.getByRole("group", { name: "Glass finish" });
   await expect(finishes.getByRole("button")).toHaveCount(3);
   await dialog.getByRole("button", { name: "Light" }).click();
@@ -23,7 +23,7 @@ test("the three finishes share independent mode and motion controls", async ({ p
   await page.reload();
   await expect(html).toHaveAttribute("data-palette", "tide");
   await expect(html).toHaveClass(/light/);
-  await open.click();
+  await openAppearance(page);
   await dialog.getByRole("button", { name: "Reset" }).click();
   await expect(html).toHaveClass(/dark/);
   await expect(html).toHaveAttribute("data-motion", "full");
@@ -49,8 +49,7 @@ test("3D objects change live, persist independently of finish and reset", async 
   const canvas = page.locator(".glass-scene canvas");
   await expect(canvas).toHaveAttribute("data-ready", "true", { timeout: 12000 });
   await page.getByRole("button", { name: "Pause background animation" }).click();
-  const open = page.getByRole("button", { name: "Open style settings" });
-  await open.click();
+  await openAppearance(page);
   const dialog = page.getByRole("dialog", { name: "Style settings" });
   const shapes = dialog.getByRole("group", { name: "3D object" });
   await expect(shapes.getByRole("button")).toHaveCount(3);
@@ -69,7 +68,7 @@ test("3D objects change live, persist independently of finish and reset", async 
   await expect(page.locator("html")).toHaveCSS("scroll-snap-type", "none");
   await expect.poll(() => page.locator(".glass-scene").evaluate(el =>
     getComputedStyle(el, "::before").backgroundImage)).toContain("assets/knot");
-  await open.click();
+  await openAppearance(page);
   await dialog.getByRole("button", { name: "Reset" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-shape", "ribbon");
 });
@@ -174,7 +173,7 @@ test("the scene animates and follows scrolling without WebGL", async ({ page, is
   await expect(page.locator(isMobile ? "#work" : "#work .chapter-body")).toHaveCSS("opacity", "1");
   await expect(page.locator(isMobile ? "#intro" : "#intro .opening-copy")).toHaveCSS("opacity", "0");
   await expect.poll(sample).not.toBe(paused);
-  await page.getByRole("button", { name: "Open style settings" }).click();
+  await openAppearance(page);
   for (const name of ["Halo", "Knot"]) {
     const previous = await sample();
     await page.getByRole("button", { name, exact: true }).click();

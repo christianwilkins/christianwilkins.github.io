@@ -8,7 +8,7 @@ export interface Project {
   image: string;
   technologies: string[];
   liveLink?: string;
-  demoLink?: string;
+  demoLink: string;
   appStoreLink?: string;
   githubLink?: string;
   featured: boolean;
@@ -25,6 +25,7 @@ export const projects: Project[] = [
     summary: "Tailored résumés based on job descriptions.",
     description: "Built a product that extracts job requirements, generates targeted resume bullets, and keeps edits structured and consistent.",
     image: "/media/work/resume-tailor.webp",
+    demoLink: "/projects?project=resume-tailor",
     technologies: ["Next.js", "OpenAI API", "Tailwind CSS"],
     liveLink: "https://resumetailor.ai",
     githubLink: "https://github.com/christianwilkins/resume-tailor",
@@ -47,8 +48,8 @@ export const projects: Project[] = [
     summary: "Political news summaries from multiple perspectives.",
     description: "Aggregated news sources, applied NLP summarization, and surfaced multiple viewpoints in a clean, skimmable UI.",
     image: "/media/work/rekive.webp",
+    demoLink: "/projects?project=rekive",
     technologies: ["Python", "NLP", "React"],
-    demoLink: "/?project=rekive#work",
     featured: true,
     role: "Full-stack developer",
     timeline: "Ongoing",
@@ -68,9 +69,9 @@ export const projects: Project[] = [
     summary: "Double dating with paired matches and group chat.",
     description: "Designed backend architecture and messaging features for paired matches, focusing on reliable real-time experiences.",
     image: "/media/work/paira.webp",
+    demoLink: "/projects?project=paira",
     technologies: ["React Native", "Firebase", "Node.js"],
     liveLink: "https://www.joinpaira.com/",
-    demoLink: "/?project=paira#work",
     appStoreLink: "https://apps.apple.com/us/app/paira-double-dating/id6757456545",
     featured: true,
     role: "Backend Engineer",
@@ -90,10 +91,10 @@ export const projects: Project[] = [
     title: "Personal portfolio",
     summary: "A portfolio where scrolling moves the camera around three glass sculptures rendered in WebGL.",
     description: "Designed a clean visual system, built modular components, and optimized layout for clarity and responsiveness.",
-    image: "/assets/prism.webp",
+    image: "/media/work/portfolio.webp",
+    demoLink: "/projects?project=portfolio",
     technologies: ["Vite", "React", "Three.js", "Tailwind CSS"],
     liveLink: siteConfig.url,
-    demoLink: "/film",
     githubLink: "https://github.com/christianwilkins/christianwilkins.github.io",
     featured: true,
     role: "Designer and Developer",
@@ -114,6 +115,7 @@ export const projects: Project[] = [
     summary: "Computer vision mobile app to identify recyclable materials.",
     description: "Integrated on-device vision models and crafted a camera-first Flutter experience with clear recycling guidance.",
     image: "/media/work/recycleme.webp",
+    demoLink: "/projects?project=recycleme",
     technologies: ["Flutter", "TensorFlow Lite", "Dart"],
     liveLink: "https://recycleme.app",
     githubLink: "https://github.com/christianwilkins/recycleme",
@@ -136,6 +138,7 @@ export const projects: Project[] = [
     summary: "Autonomous navigation and obstacle avoidance with ROS 2.",
     description: "Implemented navigation behavior, sensor integration, and obstacle avoidance routines, validated in simulation and on hardware.",
     image: "/media/work/ros2.webp",
+    demoLink: "/projects?project=ros2",
     technologies: ["ROS 2", "Python", "C++"],
     liveLink: "https://msu.edu",
     githubLink: "https://github.com/christianwilkins/ros2-car",
@@ -158,6 +161,7 @@ export const projects: Project[] = [
     summary: "Enterprise developer tooling to streamline engineering workflows and reduce friction.",
     description: "Contributed to internal tools used by engineering teams, focusing on reliability, automation, and a cleaner developer experience.",
     image: "/media/work/jpmorgan.webp",
+    demoLink: "/projects?project=jpmorgan",
     technologies: ["Java", "Spring Boot", "React"],
     liveLink: "https://jpmorganchase.com",
     githubLink: "https://github.com/christianwilkins",
@@ -180,6 +184,7 @@ export const projects: Project[] = [
     summary: "Client focused enhancements to enterprise space planning software.",
     description: "Implemented features for a specific client and refined UI flows across the React front end and C# services.",
     image: "/media/work/configura.webp",
+    demoLink: "/projects?project=configura",
     technologies: ["C#", "React", "TypeScript"],
     liveLink: "https://configura.com",
     githubLink: "https://github.com/christianwilkins",

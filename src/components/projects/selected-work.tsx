@@ -21,8 +21,51 @@ const films = [
     story: "I built ReKive to compare coverage of the same story. Here, three sample headlines about a night bus proposal become one summary.",
     alt: "Three headlines about a proposed night bus service become one summary of the benefits and costs.",
   },
+  {
+    id: "resume-tailor", title: "Resume Tailor AI", duration: 8,
+    label: "Résumés tailored to a job posting",
+    category: "Web app", role: "Full-stack development",
+    story: "I built an editor that pulls requirements from a job posting and suggests rewrites for individual résumé bullets. You can review each change without losing the structure of your résumé.",
+    alt: "A highlight travels between lines on a stack of résumés as the pages fan out.",
+  },
+  {
+    id: "recycleme", title: "RecycleMe", duration: 8,
+    label: "Scan items for recycling",
+    category: "Mobile app", role: "Mobile development",
+    story: "Point your camera at an item to identify its material. I integrated a vision model into the Flutter app so it could classify objects on the phone and show recycling guidance.",
+    alt: "A scanner follows a rotating aluminum can inside a camera frame.",
+  },
+  {
+    id: "ros2", title: "Autonomous car", duration: 8,
+    label: "Obstacle avoidance with ROS 2",
+    category: "Robotics", role: "Capstone team",
+    story: "Our capstone car had to find its way around obstacles. I connected sensor data to the navigation logic in ROS 2, then tuned the behavior in simulation and on the car.",
+    alt: "An illustrated sensor-equipped car steers between traffic cones as range rings expand around it.",
+  },
+  {
+    id: "configura", title: "Configura", duration: 8,
+    label: "Interactive office space planning",
+    category: "Space planning", role: "Engineering intern",
+    story: "I worked on a client’s space planning tools, connecting React controls to C# services. I also worked with QA to check that the new interactions behaved consistently before release.",
+    alt: "An isometric office rotates as a shared desk rises and the chairs slide back.",
+  },
+  {
+    id: "jpmorgan", title: "JPMorgan Chase", duration: 8,
+    label: "Developer tools and automation",
+    category: "Developer tools", role: "Engineering intern",
+    story: "During my internship, I automated repetitive setup and delivery steps for engineers. I also cleaned up the internal tools and documented how to maintain them.",
+    alt: "Three blue layers of a developer toolkit separate and line up again beneath a code symbol.",
+  },
+  {
+    id: "portfolio", title: "Personal portfolio", duration: 8,
+    label: "A scroll-driven WebGL experience",
+    category: "WebGL", role: "Design and development",
+    story: "I built a camera path that follows your scroll through a fluted glass sculpture. The same renderer draws the ribbon, halo and knot you can switch between in Appearance.",
+    alt: "The camera travels through the iridescent folds of the portfolio’s WebGL ribbon.",
+  },
 ];
 type Film = (typeof films)[number];
+const pairs = Array.from({ length: films.length / 2 }, (_, i) => films.slice(i * 2, i * 2 + 2));
 const media = (film: Film) => "/media/work/" + film.id;
 const clock = (seconds: number) => "0:" + String(Math.floor(seconds)).padStart(2, "0");
 const still = () => document.documentElement.dataset.motion === "still" || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -46,6 +89,10 @@ function FilmCard({ film, covered, children }: { film: Film; covered?: Film; chi
   useEffect(() => {
     const clip = video.current!;
     const host = art.current!;
+    if (covered) {
+      if (clip.parentElement === host) clip.pause();
+      return;
+    }
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const touch = matchMedia("(pointer:coarse)").matches;
     let visible = false;
@@ -53,7 +100,7 @@ function FilmCard({ film, covered, children }: { film: Film; covered?: Film; chi
     // Avoid starting decoders mid-fling or for a card we just scroll past.
     function settle() {
       clearTimeout(start.current);
-      if (!visible || covered || paused.current || still() || clip.parentElement !== host) return;
+      if (!visible || paused.current || still() || clip.parentElement !== host) return;
       if (touch) {
         clip.pause();
         start.current = window.setTimeout(sync, 115);
@@ -61,7 +108,7 @@ function FilmCard({ film, covered, children }: { film: Film; covered?: Film; chi
     }
     function sync() {
       if (clip.parentElement !== host) return; // The viewer owns playback until it returns the clip.
-      if (covered || !visible || document.hidden || paused.current || still()) {
+      if (!visible || document.hidden || paused.current || still()) {
         clip.pause();
       } else {
         loadClip(clip, film);
@@ -71,12 +118,12 @@ function FilmCard({ film, covered, children }: { film: Film; covered?: Film; chi
     }
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.intersectionRatio >= .25;
+      if (touch && visible) window.addEventListener("scroll", settle, { passive: true });
+      else window.removeEventListener("scroll", settle);
       if (!visible || paused.current || still()) sync();
       else if (clip.paused) settle();
     }, { threshold: .25 });
     observer.observe(host);
-    if (covered) sync();
-    if (touch && !covered) window.addEventListener("scroll", settle, { passive: true });
     const unsubscribe = subscribeStyle(sync);
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", sync);
@@ -220,17 +267,18 @@ function fly(dialog: HTMLDialogElement, cards: HTMLDivElement | null, closing: b
   const frame = dialog.querySelector<HTMLElement>(".work-frame")!;
   if (closing) dialog.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
   const from = source.getBoundingClientRect();
-  if (from.bottom < 0 || from.top > innerHeight) return;
+  if (from.bottom < 0 || from.top > innerHeight || from.right <= 0 || from.left >= innerWidth) return;
   const to = frame.getBoundingClientRect();
   const scale = from.width / to.width;
   const crop = Math.max(0, to.height - from.height / scale);
-  const top = crop * .24;
+  const sourceStyle = getComputedStyle(source);
+  const top = crop * Number(sourceStyle.getPropertyValue("--crop-focus"));
   const transform = `translate3d(${from.left-to.left}px,${from.top-to.top-top*scale}px,0) scale(${scale})`;
   const duration = closing ? 420 : 670;
   const options: KeyframeAnimationOptions = {
     duration, easing: "cubic-bezier(.2,.78,.2,1)", fill: "both",
   };
-  const radius = parseFloat(getComputedStyle(source).borderRadius);
+  const radius = parseFloat(sourceStyle.borderRadius);
   const targetRadius = getComputedStyle(frame).borderRadius;
   const frames = [
     { transform, clipPath: `inset(${top}px 0 ${crop-top}px round ${radius/scale}px)` },
@@ -272,7 +320,7 @@ function ProjectView({ film, cards, close, next }: {
     if (animation) animation.onfinish = () => { if (dialog.open) close(); };
     else close();
   }
-  const other = films.find(item => item !== film)!;
+  const other = films[(films.indexOf(film) + 1) % films.length];
   return createPortal(
     <dialog className="work-stage" data-film={film.id} ref={panel} aria-labelledby="work-title"
       onCancel={e => {
@@ -289,7 +337,7 @@ function ProjectView({ film, cards, close, next }: {
             panel.current!.scrollTop = 0;
             panel.current!.setAttribute("data-switch", "");
             next(other);
-          }}>Next <strong>{other.title}</strong> <PiArrowRight /></button>
+          }} aria-label={`Next ${other.title}`}>Next <strong>{other.title}</strong> <PiArrowRight /></button>
         </nav>
         <div className="work-spread" key={film.id}>
           <div className="work-story">
@@ -298,6 +346,7 @@ function ProjectView({ film, cards, close, next }: {
             <p>{film.story}</p>
             <div className="work-links">
               <Link to={"/projects#" + film.id}>Project details <PiArrowUpRight /></Link>
+              {film.id === "portfolio" && <Link to="/film">Full film <PiArrowUpRight /></Link>}
               {film.store && <a href={film.store} target="_blank" rel="noreferrer">App Store <PiArrowUpRight /></a>}
             </div>
           </div>
@@ -312,25 +361,69 @@ export function SelectedWork() {
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
   const cards = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(0);
+  const home = pathname === "/";
   const params = new URLSearchParams(search);
   const film = films.find(item => item.id === params.get("project"));
+
+  // Line up the destination behind the open dialog too, so Next and direct
+  // links can always collapse into the correct pair, even across pages.
+  useLayoutEffect(() => {
+    if (!film) return;
+    const index = Math.floor(films.indexOf(film) / 2);
+    if (home && track.current) {
+      track.current.scrollTo({ left: index * track.current.clientWidth, behavior: "instant" });
+      setPage(index);
+    }
+    const art = cards.current?.querySelector<HTMLElement>(`[data-project="${film.id}"]`);
+    if (!art) return;
+    const box = art.getBoundingClientRect();
+    if (box.bottom < box.height / 2 || box.top > innerHeight - box.height / 2) {
+      art.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    }
+  }, [film, home]);
+
+  function turn(direction: number) {
+    const rail = track.current!;
+    const next = (page + direction + pairs.length) % pairs.length;
+    rail.scrollTo({ left: rail.clientWidth * next, behavior: still() ? "instant" : "smooth" });
+  }
+
   function path(id?: string) {
     const query = new URLSearchParams(search);
     if (id) query.set("project", id);
     else query.delete("project");
-    return { pathname, search: query.toString(), hash: pathname === "/" ? "#work" : "" };
+    return { pathname, search: query.toString(), hash: home ? "#work" : "" };
   }
   return (
     <div className="showcase" ref={cards}>
-      {films.map(item => (
-        <FilmCard key={item.id} film={item} covered={film}>
-          <Link to={path(item.id)} state={{ fromShowcase: true }} aria-haspopup="dialog"
-            aria-label={`View ${item.title} project`}>
-            <h3>{item.title} <PiArrowUpRight /></h3>
-            <p>{item.label}</p>
-          </Link>
-        </FilmCard>
-      ))}
+      <div className="work-track" ref={track} onScroll={home ? e => {
+        const rail = e.currentTarget;
+        setPage(Math.round(rail.scrollLeft / rail.clientWidth));
+      } : undefined}>
+        {pairs.map((pair, index) => (
+          <div className="work-pair" key={pair[0].id} inert={home && page !== index}>
+            {pair.map(item => (
+              <FilmCard key={item.id} film={item} covered={film}>
+                <Link to={path(item.id)} state={{ fromShowcase: true }} aria-haspopup="dialog"
+                  aria-label={`View ${item.title} project`}>
+                  <h3>{item.title} <PiArrowUpRight /></h3>
+                  <p>{item.label}</p>
+                </Link>
+              </FilmCard>
+            ))}
+          </div>
+        ))}
+      </div>
+      {home && <div className="work-pages">
+        <button aria-label="Previous projects" onClick={() => turn(-1)}><PiArrowLeft /></button>
+        <span aria-live="polite" aria-atomic="true">
+          <span className="sr-only">Project group {page+1} of {pairs.length}</span>
+          {pairs.map((pair, index) => <i key={pair[0].id} data-current={page === index} />)}
+        </span>
+        <button aria-label="More projects" onClick={() => turn(1)}><PiArrowRight /></button>
+      </div>}
       {film && typeof document !== "undefined" && <ProjectView film={film}
         cards={cards}
         close={() => state?.fromShowcase ? navigate(-1) : navigate(path(), { replace: true })}

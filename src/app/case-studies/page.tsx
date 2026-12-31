@@ -127,7 +127,7 @@ export default function CaseStudiesPage() {
               ))}
             </div>
             <div className="mt-4 flex flex-wrap gap-3 text-sm">
-              {project.demoLink && <Link href={project.demoLink} className="ui-link">Watch demo</Link>}
+              <Link href={project.demoLink} className="ui-link">Watch project</Link>
               {project.liveLink && (
                 <Link href={project.liveLink} className="ui-link">
                   View live project

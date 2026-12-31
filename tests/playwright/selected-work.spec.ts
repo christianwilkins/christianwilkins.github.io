@@ -93,11 +93,69 @@ test("still previews wait for a gesture and can be paused independently", async 
 
 test("every project in the archive has artwork", async ({ page }) => {
   await page.goto("/projects");
-  const images = page.locator(".project-entry summary img");
+  const images = page.locator(".work-card .project-art img");
   await expect(images).toHaveCount(8);
   for (const image of await images.all()) {
     await image.scrollIntoViewIfNeeded();
     await image.evaluate((img: HTMLImageElement) => img.decode());
   }
   expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
+});
+
+const projects = ["paira", "rekive", "resume-tailor", "recycleme", "ros2", "configura", "jpmorgan", "portfolio"];
+
+test("all four groups play in place and return to their original cards", async ({ page }) => {
+  test.setTimeout(60000);
+  await page.goto("/#work");
+  for (const [index, id] of projects.entries()) {
+    if (index && index % 2 === 0) await page.getByRole("button", { name: "More projects" }).click();
+    const art = page.locator(`[data-project="${id}"]`);
+    await expect(art).toBeInViewport({ ratio: .97 });
+    const preview = art.locator("video");
+    await expect.poll(() => preview.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(.15);
+    expect(await page.locator(".work-card video").evaluateAll(nodes =>
+      nodes.filter(v => !(v as HTMLVideoElement).paused).length)).toBe(2);
+    const video = await preview.elementHandle();
+    const before = await preview.evaluate((v: HTMLVideoElement) => v.currentTime);
+    await page.locator(".work-card").filter({ has: art }).getByRole("link").click();
+    const stage = page.locator(`dialog[data-film="${id}"]`);
+    await expect(stage).toBeVisible();
+    const player = stage.locator("video");
+    expect(await player.evaluate((node, original) => node === original, video)).toBe(true);
+    await expect.poll(() => player.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(before);
+    await expect(player).toHaveAttribute("src", "/media/work/" + id + ".mp4");
+    await expect(stage.locator(".work-links a").first()).toHaveAttribute("href", "/projects#" + id);
+    expect(await stage.evaluate(d => d.scrollWidth <= innerWidth)).toBe(true);
+    await stage.getByRole("button", {name:"Selected work"}).click();
+    await expect(stage).toHaveCount(0);
+    expect(await preview.evaluate((node, original) => node === original, video)).toBe(true);
+    await expect(preview).toHaveJSProperty("paused",false);
+  }
+});
+
+test("Next moves between groups and direct archive links return to the selected project", async ({ page }) => {
+  await page.goto("/?project=rekive#work");
+  await page.getByRole("button", { name: "Next Resume Tailor AI" }).click();
+  await expect(page.getByRole("dialog", {name:"Resume Tailor AI"})).toBeVisible();
+  await page.getByRole("button", {name:"Selected work"}).click();
+  await expect(page.locator('[data-project="resume-tailor"]')).toBeInViewport({ratio:.95});
+  await page.goto("/projects?project=jpmorgan");
+  await page.getByRole("button", {name:"Selected work"}).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator('[data-project="jpmorgan"]')).toBeInViewport({ratio:.95});
+});
+
+test("swiping across the cards keeps the work chapter in place", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Touch gesture");
+  await page.goto("/#work");
+  await expect(page.locator('[data-project="paira"] video')).toHaveJSProperty("paused",false);
+  const start = await page.evaluate(() => scrollY);
+  const session = await page.context().newCDPSession(page);
+  for (let i=0;i<=12;i++) await session.send("Input.dispatchTouchEvent", {
+    type:i===0?"touchStart":"touchMove", touchPoints:[{x:355-i*23,y:270}],
+  });
+  await session.send("Input.dispatchTouchEvent", {type:"touchEnd", touchPoints:[]});
+  await expect(page.locator('[data-project="resume-tailor"] video')).toHaveJSProperty("paused",false);
+  await expect(page.locator('[data-project="paira"] video')).toHaveJSProperty("paused",true);
+  expect(await page.evaluate(() => scrollY)).toBe(start);
 });

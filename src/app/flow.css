@@ -193,7 +193,6 @@ html:has(.one-page) { scroll-padding: 0; }
 }
 @media (max-width: 720px) {
   .one-page { --gutter: 5.5vw; --header-height: 4.8rem; }
-  .one-page .tools .action { margin-left: .27rem; }
   .opening { align-items: flex-start; padding-top: max(7.3rem,19svh); }
   .opening h1 { font-size: min(21vw,13svh); }
   .opening p { max-width: 12em; text-wrap: balance; font-size: clamp(1.08rem,4.7vw,1.4rem); margin-top: 1.55rem; }
@@ -224,7 +223,6 @@ html:has(.one-page) { scroll-padding: 0; }
   .one-page:not([data-section=intro]) .scene-controls span { display: none; }
 }
 @media (max-width: 360px) {
-  .one-page .tools .settings-button { width: 2.2rem; }
   .scene-controls span { display:none; }
 }
 
@@ -300,11 +298,6 @@ html:has(.one-page) { scroll-padding: 0; }
   inset: 0 0 -25%;
   z-index: -1;
   background: linear-gradient(var(--frost),transparent);
-}
-@media (max-width: 720px) {
-  .portfolio .tools :is(.settings-button,.menu-button) { width: 2.5rem; height: 2.5rem; }
-  .one-page .tools { gap: .35rem; }
-  .one-page .tools .action { margin-left: 0; }
 }
 @media (min-width: 900px) {
   .one-page .masthead { display: grid; }

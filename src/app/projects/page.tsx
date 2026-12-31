@@ -89,7 +89,7 @@ export default function Projects() {
       </p>
 
       <SelectedWork />
-      <h2 className="font-heading text-3xl mt-14 mb-5">All projects</h2>
+      <h2 className="font-heading text-3xl mt-14 mb-5">Project notes</h2>
       <div className="project-index">
         {projects.map((project) => (
           <ProjectCard key={project.title} project={project} />

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openAppearance } from "./appearance";
 
 test("booking and direct email use Forgepeak throughout the portfolio", async ({ page }) => {
   await page.goto("/");
@@ -41,7 +42,7 @@ test("selected projects open directly and their details toggle", async ({ page }
 test("appearance settings persist across pages and reset", async ({ page }) => {
   await page.goto("/lab");
   const html = page.locator("html");
-  await page.getByRole("button", { name: "Open style settings" }).click();
+  await openAppearance(page);
   const dialog = page.getByRole("dialog", { name: "Style settings" });
   await dialog.getByRole("button", { name: "Still" }).click();
   await dialog.getByRole("button", { name: "Silver" }).click();
@@ -52,7 +53,7 @@ test("appearance settings persist across pages and reset", async ({ page }) => {
   await expect(html).toHaveAttribute("data-motion", "still");
   await expect(html).toHaveAttribute("data-palette", "silver");
   await expect(page.locator(".glass-scene canvas")).toHaveAttribute("data-ready", "false");
-  await page.getByRole("button", { name: "Open style settings" }).click();
+  await openAppearance(page);
   await dialog.getByRole("button", { name: "Reset", exact: true }).click();
   await expect(html).toHaveAttribute("data-palette", "prism");
   await expect(html).toHaveAttribute("data-motion", "full");
@@ -94,4 +95,26 @@ test("the portfolio uses native section links and an optional animated scene", a
   await expect(home).toHaveAttribute("data-section", "intro");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(scene).toHaveAttribute("data-ready", "false");
+});
+
+test("the compact header keeps booking visible and puts appearance in the menu", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 720 });
+  for (const path of ["/", "/projects"]) {
+    await page.goto(path);
+    const tools = page.locator(".masthead .tools");
+    await expect(tools.locator(".settings-button")).toBeHidden();
+    const booking = tools.getByRole("link", { name: "Book a call" });
+    const menu = tools.getByRole("button", { name: "Open navigation menu" });
+    await expect(booking).toBeInViewport({ ratio: 1 });
+    await expect(menu).toBeInViewport({ ratio: 1 });
+    const callBox = await booking.boundingBox();
+    const menuBox = await menu.boundingBox();
+    expect(menuBox!.x - callBox!.x - callBox!.width).toBeGreaterThanOrEqual(8);
+    await menu.click();
+    await page.getByRole("button", { name: "Open style settings" }).click();
+    await expect(page.locator(".menu-panel")).toBeHidden();
+    await expect(page.getByRole("dialog", { name: "Style settings" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeVisible();
+  }
 });

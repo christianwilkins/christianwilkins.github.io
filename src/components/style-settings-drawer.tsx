@@ -1,12 +1,11 @@
-import { useRef, useSyncExternalStore } from "react";
+import { type RefObject, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { PiCheckBold, PiMoon, PiSlidersHorizontal, PiSun, PiX } from "react-icons/pi";
 import {
   presets, readStyle, resetStyle, selectPreset, setStyleValue, styleOptions, subscribeStyle,
 } from "@/lib/style-config";
 
-export function StyleSettingsDrawer() {
-  const dialog = useRef<HTMLDialogElement>(null);
+export function StyleSettingsDrawer({ dialog }: { dialog: RefObject<HTMLDialogElement | null> }) {
   const style = useSyncExternalStore(subscribeStyle, readStyle, readStyle);
   const { resolvedTheme, setTheme } = useTheme();
 

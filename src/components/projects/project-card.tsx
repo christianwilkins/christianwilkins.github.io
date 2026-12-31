@@ -23,7 +23,6 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <details ref={entry} id={project.id} className="project-entry">
       <summary>
-        <img className="entry-art" src={project.image} width="240" height="180" alt="" loading="lazy" decoding="async" />
         <span>
           <strong>{project.title}</strong>
           <span>{project.summary}</span>
@@ -45,9 +44,9 @@ export function ProjectCard({ project }: { project: Project }) {
           </section>
         </div>
         <div className="flex flex-wrap gap-5">
-          {project.demoLink && <Link className="ui-link" to={project.demoLink} state={{ fromShowcase: true }}>
-            Watch demo <PiArrowUpRight className="inline" />
-          </Link>}
+          <Link className="ui-link" to={project.demoLink} state={{ fromShowcase: true }}>
+            Watch project <PiArrowUpRight className="inline" />
+          </Link>
           {links.map(([label, url]) => url && (
             <a key={label} href={url} className="ui-link" target="_blank" rel="noopener noreferrer">
               {label} <PiArrowUpRight className="inline" />
