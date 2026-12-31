@@ -1,13 +1,13 @@
 import { type RefObject, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { PiArrowLeft, PiArrowRight, PiArrowUpRight, PiCornersOut, PiCornersIn, PiPauseFill, PiPlayFill } from "react-icons/pi";
+import { PiArrowLeft, PiArrowRight, PiArrowUpRight, PiCornersOut, PiCornersIn } from "react-icons/pi";
 import { subscribeStyle } from "@/lib/style-config";
 import "./selected-work.css";
 
 const films = [
   {
-    id: "paira", title: "Paira", duration: 15,
+    id: "paira", title: "Paira",
     label: "Double dating and group chat",
     category: "Mobile app", role: "Backend engineering",
     story: "Two friends match with another pair. I built the real-time messaging that brings all four people into one chat to plan their date.",
@@ -15,49 +15,49 @@ const films = [
     store: "https://apps.apple.com/us/app/paira-double-dating/id6757456545",
   },
   {
-    id: "rekive", title: "ReKive", duration: 12,
+    id: "rekive", title: "ReKive",
     label: "Political news from multiple perspectives",
     category: "News archive", role: "Full-stack development",
     story: "I built ReKive to compare coverage of the same story. Here, three sample headlines about a night bus proposal become one summary.",
     alt: "Three headlines about a proposed night bus service become one summary of the benefits and costs.",
   },
   {
-    id: "resume-tailor", title: "Resume Tailor AI", duration: 8,
+    id: "resume-tailor", title: "Resume Tailor AI",
     label: "Résumés tailored to a job posting",
     category: "Web app", role: "Full-stack development",
     story: "I built an editor that pulls requirements from a job posting and suggests rewrites for individual résumé bullets. You can review each change without losing the structure of your résumé.",
     alt: "A highlight travels between lines on a stack of résumés as the pages fan out.",
   },
   {
-    id: "recycleme", title: "RecycleMe", duration: 8,
+    id: "recycleme", title: "RecycleMe",
     label: "Scan items for recycling",
     category: "Mobile app", role: "Mobile development",
     story: "Point your camera at an item to identify its material. I integrated a vision model into the Flutter app so it could classify objects on the phone and show recycling guidance.",
     alt: "A scanner follows a rotating aluminum can inside a camera frame.",
   },
   {
-    id: "ros2", title: "Autonomous car", duration: 8,
+    id: "ros2", title: "Autonomous car",
     label: "Obstacle avoidance with ROS 2",
     category: "Robotics", role: "Capstone team",
     story: "Our capstone car had to find its way around obstacles. I connected sensor data to the navigation logic in ROS 2, then tuned the behavior in simulation and on the car.",
     alt: "An illustrated sensor-equipped car steers between traffic cones as range rings expand around it.",
   },
   {
-    id: "configura", title: "Configura", duration: 8,
+    id: "configura", title: "Configura",
     label: "Interactive office space planning",
     category: "Space planning", role: "Engineering intern",
     story: "I worked on a client’s space planning tools, connecting React controls to C# services. I also worked with QA to check that the new interactions behaved consistently before release.",
     alt: "An isometric office rotates as a shared desk rises and the chairs slide back.",
   },
   {
-    id: "jpmorgan", title: "JPMorgan Chase", duration: 8,
+    id: "jpmorgan", title: "JPMorgan Chase",
     label: "Developer tools and automation",
     category: "Developer tools", role: "Engineering intern",
     story: "During my internship, I automated repetitive setup and delivery steps for engineers. I also cleaned up the internal tools and documented how to maintain them.",
     alt: "Three blue layers of a developer toolkit separate and line up again beneath a code symbol.",
   },
   {
-    id: "portfolio", title: "Personal portfolio", duration: 8,
+    id: "portfolio", title: "Personal portfolio",
     label: "A scroll-driven WebGL experience",
     category: "WebGL", role: "Design and development",
     story: "I built a camera path that follows your scroll through a fluted glass sculpture. The same renderer draws the ribbon, halo and knot you can switch between in Appearance.",
@@ -67,7 +67,6 @@ const films = [
 type Film = (typeof films)[number];
 const pairs = Array.from({ length: films.length / 2 }, (_, i) => films.slice(i * 2, i * 2 + 2));
 const media = (film: Film) => "/media/work/" + film.id;
-const clock = (seconds: number) => "0:" + String(Math.floor(seconds)).padStart(2, "0");
 const still = () => document.documentElement.dataset.motion === "still" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function loadClip(clip: HTMLVideoElement, film: Film) {
@@ -82,9 +81,6 @@ function loadClip(clip: HTMLVideoElement, film: Film) {
 function FilmCard({ film, covered, children }: { film: Film; covered?: Film; children: ReactNode }) {
   const art = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const paused = useRef(false);
-  const start = useRef(0);
 
   useEffect(() => {
     const clip = video.current!;
@@ -96,23 +92,24 @@ function FilmCard({ film, covered, children }: { film: Film; covered?: Film; chi
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const touch = matchMedia("(pointer:coarse)").matches;
     let visible = false;
+    let start = 0;
 
     // Avoid starting decoders mid-fling or for a card we just scroll past.
     function settle() {
-      clearTimeout(start.current);
-      if (!visible || paused.current || still() || clip.parentElement !== host) return;
+      clearTimeout(start);
+      if (!visible || still() || clip.parentElement !== host) return;
       if (touch) {
         clip.pause();
-        start.current = window.setTimeout(sync, 115);
+        start = window.setTimeout(sync, 115);
       } else sync();
     }
     function sync() {
       if (clip.parentElement !== host) return; // The viewer owns playback until it returns the clip.
-      if (!visible || document.hidden || paused.current || still()) {
+      if (!visible || document.hidden || still()) {
         clip.pause();
       } else {
         loadClip(clip, film);
-        // If autoplay is blocked the card keeps its poster and Play control.
+        // If autoplay is blocked the card keeps its poster.
         void clip.play().catch(() => {});
       }
     }
@@ -120,7 +117,7 @@ function FilmCard({ film, covered, children }: { film: Film; covered?: Film; chi
       visible = entry.intersectionRatio >= .25;
       if (touch && visible) window.addEventListener("scroll", settle, { passive: true });
       else window.removeEventListener("scroll", settle);
-      if (!visible || paused.current || still()) sync();
+      if (!visible || still()) sync();
       else if (clip.paused) settle();
     }, { threshold: .25 });
     observer.observe(host);
@@ -128,7 +125,7 @@ function FilmCard({ film, covered, children }: { film: Film; covered?: Film; chi
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", sync);
     return () => {
-      clearTimeout(start.current);
+      clearTimeout(start);
       window.removeEventListener("scroll", settle);
       observer.disconnect();
       unsubscribe();
@@ -141,21 +138,7 @@ function FilmCard({ film, covered, children }: { film: Film; covered?: Film; chi
     <article className="work-card">
       <div className="project-art" ref={art} data-project={film.id}>
         <img loading="lazy" src={media(film)+".webp"} width="960" height="816" alt="" />
-        <video ref={video} muted loop playsInline preload="none" aria-label={film.alt}
-          onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
-        <button type="button" className="work-play" aria-label={`${playing ? "Pause" : "Play"} ${film.title} preview`}
-          onClick={() => {
-            clearTimeout(start.current);
-            const clip = video.current!;
-            paused.current = !clip.paused;
-            if (paused.current) clip.pause();
-            else {
-              loadClip(clip, film);
-              void clip.play().catch(() => {});
-            }
-          }}>
-          {playing ? <PiPauseFill /> : <PiPlayFill />} {clock(film.duration)}
-        </button>
+        <video ref={video} muted loop playsInline preload="none" aria-label={film.alt} />
       </div>
       {children}
     </article>
@@ -172,18 +155,18 @@ function transfer(clip: HTMLVideoElement, host: HTMLElement) {
 }
 
 function Player({ film }: { film: Film }) {
-  const frame = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLButtonElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [time, setTime] = useState(0);
 
   useLayoutEffect(() => {
     const host = document.querySelector<HTMLElement>(`.project-art[data-project="${film.id}"]`)!;
     const clip = host.querySelector("video")!;
     video.current = clip;
     loadClip(clip, film);
-    transfer(clip, frame.current!);
+    const surface = frame.current!;
+    transfer(clip, surface);
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let resume = !still();
     function sync() {
@@ -199,19 +182,18 @@ function Player({ film }: { film: Film }) {
     }
     const update = () => {
       setPlaying(!clip.paused);
-      setTime(clip.currentTime);
       setFailed(!!clip.error);
     };
-    const events = ["play", "pause", "timeupdate", "error"];
+    const events = ["play", "pause", "error"];
     events.forEach(name => clip.addEventListener(name, update));
-    clip.addEventListener("click", toggle);
+    surface.addEventListener("click", toggle);
     preference();
     update();
     reduced.addEventListener("change", preference);
     document.addEventListener("visibilitychange", sync);
     return () => {
       events.forEach(name => clip.removeEventListener(name, update));
-      clip.removeEventListener("click", toggle);
+      surface.removeEventListener("click", toggle);
       document.removeEventListener("visibilitychange", sync);
       reduced.removeEventListener("change", preference);
       transfer(clip, host);
@@ -242,19 +224,25 @@ function Player({ film }: { film: Film }) {
   }
   return (
     <div className="work-player">
-      <div className="work-frame" ref={frame} />
+      <button className="work-frame" ref={frame} type="button" disabled={failed}
+        aria-label={`Toggle ${film.title} video playback`} aria-pressed={playing}
+        aria-description={film.alt}
+        onKeyDown={event => {
+          const clip = video.current!;
+          if (!Number.isFinite(clip.duration)) return;
+          const end = clip.duration - .05;
+          switch (event.key) {
+            case "ArrowLeft": clip.currentTime = Math.max(0, clip.currentTime - 1); break;
+            case "ArrowRight": clip.currentTime = Math.min(end, clip.currentTime + 1); break;
+            case "Home": clip.currentTime = 0; break;
+            case "End": clip.currentTime = end; break;
+            default: return;
+          }
+          event.preventDefault();
+        }} />
       <div className="work-controls">
-        {failed ? <a href={media(film) + ".mp4"}>Open video <PiArrowUpRight /></a> : <>
-          <button aria-label={`${playing ? "Pause" : "Play"} ${film.title} video`} onClick={toggle}>
-            {playing ? <PiPauseFill /> : <PiPlayFill />}
-          </button>
-          <input type="range" min={0} max={film.duration} step={0.05} value={time}
-            aria-label="Video position" aria-valuetext={clock(time)}
-            style={{ backgroundSize: (100 * time / film.duration) + "% 3px, 100% 3px" }}
-            onChange={e => { video.current!.currentTime = e.currentTarget.valueAsNumber; setTime(e.currentTarget.valueAsNumber); }} />
-          <span>{clock(time)} / {clock(film.duration)}</span>
-          <button aria-label="Toggle fullscreen video" onClick={expand}><PiCornersOut /><PiCornersIn /></button>
-        </>}
+        {failed ? <a href={media(film) + ".mp4"}>Open video <PiArrowUpRight /></a> :
+          <button aria-label="Toggle fullscreen video" onClick={expand}><PiCornersOut /><PiCornersIn /></button>}
       </div>
     </div>
   );

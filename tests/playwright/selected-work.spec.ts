@@ -34,9 +34,12 @@ test("visible previews keep the same playing video through the project transitio
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement || !!document.querySelector(".work-stage[data-expanded]"))).toBe(true);
   await expand.click();
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement || !!document.querySelector(".work-stage[data-expanded]"))).toBe(false);
-  await stage.getByRole("button", { name: "Pause Paira video" }).click();
+  const surface = stage.getByRole("button", { name: "Toggle Paira video playback" });
+  await expect(stage.getByRole("slider")).toHaveCount(0);
+  await expect(stage).not.toContainText(/\d+:\d{2}/);
+  await clip.click();
   await expect(clip).toHaveJSProperty("paused", true);
-  await stage.getByRole("slider").press("End");
+  await surface.press("End");
   await expect.poll(() => clip.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(14);
   await stage.getByRole("button", { name: /Next ReKive/ }).click();
   await expect(stage).toHaveAccessibleName("ReKive");
@@ -61,7 +64,7 @@ test("a direct project link respects reduced motion and supports Escape", async 
   const stage = page.getByRole("dialog", { name: "ReKive" });
   await expect(stage).toBeVisible();
   await expect(stage.locator("video")).toHaveJSProperty("paused", true);
-  await stage.getByRole("button", { name: "Play ReKive video" }).click();
+  await stage.getByRole("button", { name: "Toggle ReKive video playback" }).press("Space");
   await expect(stage.locator("video")).toHaveJSProperty("paused", false);
   await page.keyboard.press("Escape");
   await expect(stage).toBeHidden();
@@ -78,23 +81,28 @@ test("the projects archive also supports the viewer and browser Back", async ({ 
   await expect(page.locator(".work-stage")).toHaveCount(0);
 });
 
-test("still previews wait for a gesture and can be paused independently", async ({ page }) => {
+test("still previews have no overlays and clicking the art opens the project", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#work");
   await expect(page.getByRole("link", { name: "View ReKive project" })).toBeInViewport();
   await expect(page.locator(".project-art video[src]")).toHaveCount(0);
-  await page.getByRole("button", { name: "Play Paira preview" }).click();
-  await expect(page.locator('[data-project="paira"] video')).toHaveJSProperty("paused", false);
-  await expect(page.locator('[data-project="rekive"] video')).toHaveJSProperty("paused", true);
-  await page.getByRole("button", { name: "Pause Paira preview" }).click();
-  await expect(page.locator('[data-project="paira"] video')).toHaveJSProperty("paused", true);
-  await expect(page.locator(".work-stage")).toHaveCount(0);
+  await expect(page.locator(".project-art button")).toHaveCount(0);
+  await expect(page.locator(".work-track")).not.toContainText(/\d+:\d{2}/);
+  const art = await page.locator('[data-project="paira"]').boundingBox();
+  await page.mouse.click(art!.x + 45, art!.y + art!.height - 40);
+  const stage = page.getByRole("dialog", { name: "Paira" });
+  await expect(stage).toBeVisible();
+  await expect(stage.locator("video")).toHaveJSProperty("paused", true);
+  await stage.locator("video").click();
+  await expect(stage.locator("video")).toHaveJSProperty("paused", false);
 });
 
 test("every project in the archive has artwork", async ({ page }) => {
   await page.goto("/projects");
   // The interactive grid replaces the static HTML after the route bundle loads.
   await expect(page.locator(".work-card video[src]").first()).toBeAttached();
+  await expect(page.locator(".work-card button")).toHaveCount(0);
+  await expect(page.locator(".work-track")).not.toContainText(/\d+:\d{2}/);
   const images = page.locator(".work-card .project-art img");
   await expect(images).toHaveCount(8);
   for (const image of await images.all()) {

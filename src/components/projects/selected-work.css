@@ -32,18 +32,9 @@
   width:100%; height:100%; object-fit:cover; object-position:center calc(var(--crop-focus) * 100%);
   transform:scale(calc(1 + (1 - var(--enter,1)) * .16));
 }
-.work-play {
-  z-index:1; min-height:44px; position:absolute; bottom:clamp(.75rem,1.6vw,1.6rem); left:clamp(.75rem,1.6vw,1.6rem);
-  display:flex; align-items:center; gap:.72em; padding:.83em 1.2em; border-radius:90px;
-  color:#fff; font:500 clamp(.72rem,1vw,.9rem)/1 var(--font-geist-mono);
-  background:linear-gradient(140deg,#ffffff26,transparent),#14141ab8;
-  border:1px solid #ffffff4d; box-shadow:inset 0 1px #ffffff40,0 4px 16px #10101c22;
-}
-.work-play svg { width:1em; height:1em; }
 .showcase h3 { display:flex; align-items:center; justify-content:space-between; font-weight:470; font-size:clamp(1.65rem,2.5vw,3.5rem); letter-spacing:-.04em; margin-top:.72rem; }
 .showcase h3 svg { width:.75em; }
 .showcase p { color:var(--muted-foreground); letter-spacing:-.02em; }
-.work-play:is(:hover,:focus-visible) { color:#111117; background:#faf9f7; }
 
 dialog.work-stage {
   --light: #626a97; --shadow: #10121e;
@@ -75,13 +66,13 @@ dialog.work-stage {
 .work-nav button, .work-links a, .work-controls button {
   gap:.68rem; min-height:46px; letter-spacing:-.025em; font-weight:480;
 }
-.work-nav svg, .work-controls button {
+.work-nav svg {
   width:46px; height:46px; padding:12px; justify-content:center; border-radius:50%;
   border:1px solid color-mix(in srgb,currentColor 20%,transparent);
   background:linear-gradient(135deg,#ffffff12,transparent); box-shadow:inset 0 1px #ffffff1f;
 }
 .work-nav strong { font-weight:540; margin-left:-.4em; }
-.work-nav button:hover svg,.work-controls button:hover { color:var(--background); background:var(--foreground); }
+.work-nav button:hover svg { color:var(--background); background:var(--foreground); }
 .work-spread {
   display:grid; grid-template-columns:minmax(0,1fr) min(47vw,78svh,54rem);
   gap:clamp(2rem,6vw,7rem); align-items:center;
@@ -103,36 +94,38 @@ dialog.work-stage {
 .work-links { margin-top:clamp(1.5rem,4.5vh,3.4rem); gap:clamp(1.2rem,2.5vw,3rem); flex-wrap:wrap; }
 .work-links a:first-child { color:var(--background); background:var(--foreground); padding:.8rem 1.3rem; border-radius:3rem; }
 .work-links a:hover { text-decoration:underline; text-underline-offset:4px; }
+.work-player { position:relative; }
 .work-frame {
-  width:100%; aspect-ratio:20/17; border-radius:24px; overflow:hidden; position:relative;
+  display:block; padding:0; border:0; width:100%; aspect-ratio:20/17; border-radius:24px; overflow:hidden; position:relative;
   transform-origin:0 0; background:var(--shadow); box-shadow:0 22px 65px -28px #0007;
 }
 .work-frame video { display:block; width:100%; height:100%; object-fit:contain; cursor:pointer; }
-.work-controls { margin-top:1.15rem; gap:1.1rem; }
-.work-controls button { flex-shrink:0; }
-.work-controls button:last-child { border:none; background:none; box-shadow:none; color:inherit; }
-.work-controls button:last-child:hover { background:var(--border); }
-.work-controls svg { width:22px; height:22px; }
-.work-controls span { font:500 .8rem var(--font-geist-mono); white-space:nowrap; }
-.work-controls input {
-  appearance:none; min-width:0; flex:1; height:44px; cursor:pointer; color:inherit;
-  background:linear-gradient(currentColor,currentColor) no-repeat left center,
-    linear-gradient(var(--border),var(--border)) no-repeat left center/100% 3px;
+.work-frame[aria-pressed=false]:enabled::after {
+  content:""; position:absolute; top:50%; left:50%; transform:translate(-40%,-50%);
+  border-block:14px solid transparent; border-left:23px solid white;
+  filter:drop-shadow(0 1px 5px #0009); pointer-events:none;
 }
-.work-controls input::-webkit-slider-thumb { appearance:none; width:12px; height:12px; border-radius:50%; background:currentColor; }
-.work-controls input::-moz-range-thumb { width:12px; height:12px; border:none; border-radius:50%; background:currentColor; }
+.work-controls { position:absolute; right:.65rem; bottom:.65rem; color:white; }
+.work-controls button, .work-controls a {
+  justify-content:center; border-radius:50%; width:46px; padding:0;
+  background:#0c0c1470; color:white;
+}
+.work-controls a { width:auto; border-radius:2rem; padding-inline:1rem; }
+.work-controls svg { width:22px; height:22px; }
+@media (hover:hover) {
+  .work-player:not(:hover,:focus-within) .work-controls button { opacity:0; }
+}
 .work-stage[data-expanded] :is(.work-nav,.work-story) { display:none; }
 .work-stage[data-expanded] .work-layout, .work-stage[data-expanded] .work-spread { display:contents; }
 .work-controls button:last-child svg:last-child,
 :is([data-expanded],.work-player:fullscreen) .work-controls button:last-child svg:first-child { display:none; }
 :is([data-expanded],.work-player:fullscreen) .work-controls button:last-child svg:last-child { display:block; }
-.work-stage[data-expanded] .work-player, .work-player:fullscreen { width:100%; height:100%; display:grid; grid-template-rows:minmax(0,1fr) auto; background:#09090b; color:white; padding:1rem; }
+.work-stage[data-expanded] .work-player, .work-player:fullscreen { width:100%; height:100%; display:block; background:#09090b; color:white; padding:1rem; }
 .work-stage[data-expanded] .work-frame, .work-player:fullscreen .work-frame { aspect-ratio:auto; background:none; height:100%; }
 @media (prefers-reduced-motion:no-preference) {
-  :root:not([data-motion=still]) .showcase :is(.work-play,h3 svg) { transition:scale .62s cubic-bezier(.2,.75,.2,1),translate .45s,color .2s,background-color .2s; }
+  :root:not([data-motion=still]) .showcase h3 svg { transition:translate .45s; }
   :root:not([data-motion=still]) [data-switch] .work-spread { animation:work-switch .5s cubic-bezier(.16,.75,.18,1); }
   @media (hover:hover) {
-    :root:not([data-motion=still]) .work-play:hover { scale:1.05; }
     :root:not([data-motion=still]) .showcase a:hover h3 svg { translate:3px -3px; }
   }
 }
@@ -144,8 +137,6 @@ dialog.work-stage {
   .work-stage:not([data-film=paira],[data-film=rekive]) h2 { font-size:min(16vw,5rem); }
   .work-story p { font-size:1.04rem; line-height:1.4; }
   .work-credit { font-size:.62rem; }
-  .work-controls { gap:.7rem; margin-top:.6rem; }
-  .work-controls span { font-size:.7rem; }
   .work-nav strong { display:none; }
   .work-nav button,.work-links a { font-size:.91rem; gap:.5rem; }
   .work-nav svg { width:39px; height:39px; padding:9px; }
