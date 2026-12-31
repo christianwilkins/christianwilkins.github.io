@@ -141,7 +141,7 @@ test("desktop trackpad momentum settles once without backtracking", async ({ pag
   await expect(page.locator("html")).toHaveCSS("scroll-snap-type", "y mandatory");
 });
 
-test("the scene animates and follows scrolling without WebGL", async ({ page }) => {
+test("the scene animates and follows scrolling without WebGL", async ({ page, isMobile }) => {
   await page.addInitScript(() => {
     const prototype = HTMLCanvasElement.prototype;
     prototype.getContext = new Proxy(prototype.getContext, {
@@ -170,8 +170,9 @@ test("the scene animates and follows scrolling without WebGL", async ({ page }) 
   await page.getByRole("button", { name: "Pause background animation" }).click();
   const paused = await sample();
   await page.getByRole("link", { name: "Scroll to explore" }).click();
-  await expect(page.locator("#work .chapter-body")).toHaveCSS("opacity", "1");
-  await expect(page.locator("#intro .opening-copy")).toHaveCSS("opacity", "0");
+  // On touch the browser animates each chapter as a single scrolling layer.
+  await expect(page.locator(isMobile ? "#work" : "#work .chapter-body")).toHaveCSS("opacity", "1");
+  await expect(page.locator(isMobile ? "#intro" : "#intro .opening-copy")).toHaveCSS("opacity", "0");
   await expect.poll(sample).not.toBe(paused);
   await page.getByRole("button", { name: "Open style settings" }).click();
   for (const name of ["Halo", "Knot"]) {

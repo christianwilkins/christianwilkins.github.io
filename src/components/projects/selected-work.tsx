@@ -1,7 +1,8 @@
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type RefObject, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { PiArrowLeft, PiArrowRight, PiArrowUpRight, PiCornersOut, PiCornersIn, PiPauseFill, PiPlayFill } from "react-icons/pi";
+import { subscribeStyle } from "@/lib/style-config";
 import "./selected-work.css";
 
 const films = [
@@ -26,14 +27,116 @@ const media = (film: Film) => "/media/work/" + film.id;
 const clock = (seconds: number) => "0:" + String(Math.floor(seconds)).padStart(2, "0");
 const still = () => document.documentElement.dataset.motion === "still" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+function loadClip(clip: HTMLVideoElement, film: Film) {
+  if (clip.hasAttribute("src")) return;
+  // React sets the muted property. Also set the attribute for inline playback.
+  clip.defaultMuted = true;
+  clip.muted = true;
+  clip.poster = media(film) + ".webp";
+  clip.src = media(film) + ".mp4";
+}
+
+function FilmCard({ film, covered, children }: { film: Film; covered?: Film; children: ReactNode }) {
+  const art = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const paused = useRef(false);
+  const start = useRef(0);
+
+  useEffect(() => {
+    const clip = video.current!;
+    const host = art.current!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const touch = matchMedia("(pointer:coarse)").matches;
+    let visible = false;
+
+    // Avoid starting decoders mid-fling or for a card we just scroll past.
+    function settle() {
+      clearTimeout(start.current);
+      if (!visible || covered || paused.current || still() || clip.parentElement !== host) return;
+      if (touch) {
+        clip.pause();
+        start.current = window.setTimeout(sync, 115);
+      } else sync();
+    }
+    function sync() {
+      if (clip.parentElement !== host) return; // The viewer owns playback until it returns the clip.
+      if (covered || !visible || document.hidden || paused.current || still()) {
+        clip.pause();
+      } else {
+        loadClip(clip, film);
+        // If autoplay is blocked the card keeps its poster and Play control.
+        void clip.play().catch(() => {});
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .25;
+      if (!visible || paused.current || still()) sync();
+      else if (clip.paused) settle();
+    }, { threshold: .25 });
+    observer.observe(host);
+    if (covered) sync();
+    if (touch && !covered) window.addEventListener("scroll", settle, { passive: true });
+    const unsubscribe = subscribeStyle(sync);
+    document.addEventListener("visibilitychange", sync);
+    reduced.addEventListener("change", sync);
+    return () => {
+      clearTimeout(start.current);
+      window.removeEventListener("scroll", settle);
+      observer.disconnect();
+      unsubscribe();
+      document.removeEventListener("visibilitychange", sync);
+      reduced.removeEventListener("change", sync);
+    };
+  }, [covered, film]);
+
+  return (
+    <article className="work-card">
+      <div className="project-art" ref={art} data-project={film.id}>
+        <img loading="lazy" src={media(film)+".webp"} width="960" height="816" alt="" />
+        <video ref={video} muted loop playsInline preload="none" aria-label={film.alt}
+          onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+        <button type="button" className="work-play" aria-label={`${playing ? "Pause" : "Play"} ${film.title} preview`}
+          onClick={() => {
+            clearTimeout(start.current);
+            const clip = video.current!;
+            paused.current = !clip.paused;
+            if (paused.current) clip.pause();
+            else {
+              loadClip(clip, film);
+              void clip.play().catch(() => {});
+            }
+          }}>
+          {playing ? <PiPauseFill /> : <PiPlayFill />} {clock(film.duration)}
+        </button>
+      </div>
+      {children}
+    </article>
+  );
+}
+
+// Keep one decoder and timeline through both directions of the transition.
+function transfer(clip: HTMLVideoElement, host: HTMLElement) {
+  if ("moveBefore" in host && typeof host.moveBefore === "function" && clip.isConnected && host.isConnected) {
+    host.moveBefore(clip, null);
+  } else {
+    host.appendChild(clip);
+  }
+}
+
 function Player({ film }: { film: Film }) {
+  const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [time, setTime] = useState(0);
 
-  useEffect(() => {
-    const clip = video.current!;
+  useLayoutEffect(() => {
+    const host = document.querySelector<HTMLElement>(`.project-art[data-project="${film.id}"]`)!;
+    const clip = host.querySelector("video")!;
+    video.current = clip;
+    loadClip(clip, film);
+    transfer(clip, frame.current!);
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let resume = !still();
     function sync() {
@@ -47,15 +150,27 @@ function Player({ film }: { film: Film }) {
       if (!resume) clip.pause();
       else sync();
     }
-    sync();
+    const update = () => {
+      setPlaying(!clip.paused);
+      setTime(clip.currentTime);
+      setFailed(!!clip.error);
+    };
+    const events = ["play", "pause", "timeupdate", "error"];
+    events.forEach(name => clip.addEventListener(name, update));
+    clip.addEventListener("click", toggle);
+    preference();
+    update();
     reduced.addEventListener("change", preference);
     document.addEventListener("visibilitychange", sync);
     return () => {
+      events.forEach(name => clip.removeEventListener(name, update));
+      clip.removeEventListener("click", toggle);
       document.removeEventListener("visibilitychange", sync);
       reduced.removeEventListener("change", preference);
-      clip.pause();
+      transfer(clip, host);
+      if (still()) clip.pause();
     };
-  }, []);
+  }, [film]);
 
   function toggle() {
     const clip = video.current!;
@@ -80,13 +195,7 @@ function Player({ film }: { film: Film }) {
   }
   return (
     <div className="work-player">
-      <div className="work-frame">
-        <video muted loop playsInline preload="metadata" ref={video} aria-label={film.alt}
-          poster={media(film) + ".webp"} src={media(film) + ".mp4"}
-          onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-          onTimeUpdate={e => setTime(e.currentTarget.currentTime)}
-          onError={() => setFailed(true)} onClick={toggle} />
-      </div>
+      <div className="work-frame" ref={frame} />
       <div className="work-controls">
         {failed ? <a href={media(film) + ".mp4"}>Open video <PiArrowUpRight /></a> : <>
           <button aria-label={`${playing ? "Pause" : "Play"} ${film.title} video`} onClick={toggle}>
@@ -121,9 +230,11 @@ function fly(dialog: HTMLDialogElement, cards: HTMLDivElement | null, closing: b
   const options: KeyframeAnimationOptions = {
     duration, easing: "cubic-bezier(.2,.78,.2,1)", fill: "both",
   };
+  const radius = parseFloat(getComputedStyle(source).borderRadius);
+  const targetRadius = getComputedStyle(frame).borderRadius;
   const frames = [
-    { transform, clipPath: `inset(${top}px 0 ${crop-top}px round ${18/scale}px)` },
-    { transform: "none", clipPath: "inset(0px 0 0px round 24px)" },
+    { transform, clipPath: `inset(${top}px 0 ${crop-top}px round ${radius/scale}px)` },
+    { transform: "none", clipPath: `inset(0px 0 0px round ${targetRadius})` },
   ];
   const animation = frame.animate(closing ? frames.reverse() : frames, options);
   // Keep the traveling artwork opaque. Only the light behind it fades.
@@ -157,7 +268,6 @@ function ProjectView({ film, cards, close, next }: {
     if (leaving.current) return;
     leaving.current = true;
     const dialog = panel.current!;
-    dialog.querySelector("video")?.pause();
     const animation = fly(dialog, cards.current, true);
     if (animation) animation.onfinish = () => { if (dialog.open) close(); };
     else close();
@@ -213,15 +323,13 @@ export function SelectedWork() {
   return (
     <div className="showcase" ref={cards}>
       {films.map(item => (
-        <Link key={item.id} to={path(item.id)} state={{ fromShowcase: true }} aria-haspopup="dialog"
-          aria-label={`View ${item.title} project`}>
-          <div className="project-art" data-project={item.id}>
-            <img loading="lazy" src={media(item)+".webp"} width="960" height="816" alt="" />
-            <span className="work-play"><PiPlayFill /> {clock(item.duration)}</span>
-          </div>
-          <h3>{item.title} <PiArrowUpRight /></h3>
-          <p>{item.label}</p>
-        </Link>
+        <FilmCard key={item.id} film={item} covered={film}>
+          <Link to={path(item.id)} state={{ fromShowcase: true }} aria-haspopup="dialog"
+            aria-label={`View ${item.title} project`}>
+            <h3>{item.title} <PiArrowUpRight /></h3>
+            <p>{item.label}</p>
+          </Link>
+        </FilmCard>
       ))}
       {film && typeof document !== "undefined" && <ProjectView film={film}
         cards={cards}

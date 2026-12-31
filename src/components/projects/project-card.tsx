@@ -23,6 +23,7 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <details ref={entry} id={project.id} className="project-entry">
       <summary>
+        <img className="entry-art" src={project.image} width="240" height="180" alt="" loading="lazy" decoding="async" />
         <span>
           <strong>{project.title}</strong>
           <span>{project.summary}</span>

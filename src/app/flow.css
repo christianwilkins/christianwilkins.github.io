@@ -280,7 +280,6 @@ html:has(.one-page) { scroll-padding: 0; }
   .one-page[data-section=work] .scene-controls button { background: var(--frost); }
 }
 @media (max-width: 520px) {
-  .one-page[data-scrolled=true] .masthead { height: 4.1rem; }
   .chapter#contact { padding-top: 2rem; }
   .chapter .more-links { gap: .84rem; }
 }
@@ -323,3 +322,26 @@ html:has(.one-page[data-software]) body::after { display: none; }
 .one-page[data-software] .glass-scene::after,
 .one-page[data-software] .chapter::before,
 .one-page[data-software] .masthead::before { display:none; }
+
+/* Keep the canvas allocation stable as the mobile browser chrome retracts. */
+@media (hover:none), (pointer:coarse) {
+  .glass-scene { height:100lvh; bottom:auto; }
+  html:has(.one-page) body::after { display:none; }
+  .one-page :is(.masthead > nav,.tools > button,.scroll-cue span,.scene-controls button) {
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+    background-color:var(--frost);
+  }
+}
+@media (hover:none) and (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    :root:not([data-motion=still]) .chapter {
+      animation:chapter-arrival linear both;
+      animation-timeline:view();
+    }
+    @keyframes chapter-arrival {
+      entry 0%, exit 100% { opacity:0; }
+      entry 74%, exit 26% { opacity:1; }
+    }
+  }
+}

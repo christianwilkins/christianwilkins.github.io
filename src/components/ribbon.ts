@@ -223,7 +223,7 @@ export function createRibbon(gl: WebGL2RenderingContext) {
     gl.viewport(0,0,w,h);
   }
 
-  function draw(time: number, travel: number, x=0, y=0, palette: Palette="prism", shape: Shape="ribbon") {
+  function draw(time: number, travel: number, x=0, y=0, palette: Palette="prism", shape: Shape="ribbon", opacity=1) {
     if (selected !== shape) select(shape);
     gl.uniform1f(u.form,shape === "ribbon" ? 0 : shape === "halo" ? 1 : 2);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -237,7 +237,7 @@ export function createRibbon(gl: WebGL2RenderingContext) {
       gl.uniformMatrix3fv(u.rotation,false,layer.rotation);
       gl.uniform1f(u.scale,layer.scale);
       gl.uniform1f(u.aperture,layer.aperture);
-      gl.uniform1f(u.fade,layer.fade);
+      gl.uniform1f(u.fade,layer.fade*opacity);
       gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
     });
   }

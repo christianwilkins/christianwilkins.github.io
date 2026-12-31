@@ -61,7 +61,7 @@ export function FlowScene() {
       cue: panel.querySelector<HTMLElement>(".scroll-cue, .outro"),
       top: 0, previous: NaN,
     }));
-    const artwork = root.querySelectorAll<HTMLElement>("#work .project-art img");
+    const artwork = root.querySelectorAll<HTMLElement>("#work .project-art :is(img,video)");
     const motion = !still && !matchMedia("(prefers-reduced-motion: reduce)").matches;
     const desktop = matchMedia("(hover: hover) and (pointer: fine)");
     const flight = createWheelFlight(panels, request);
@@ -89,12 +89,23 @@ export function FlowScene() {
         active = nearest;
         wrap.dataset.section = panels[active].panel.id;
         setIndex(active);
+        if (!desktop.matches) meter.style.setProperty("--progress", String((1 + active) / panels.length));
       }
-      meter.style.setProperty("--progress", String((1 + route) / panels.length));
+      if (desktop.matches) meter.style.setProperty("--progress", String((1 + route) / panels.length));
       const rest = smooth(1 - Math.abs(route-active) / .47);
       opacity = 1 - (1-brightness[active])*rest;
-      backdrop.style.opacity = model?.renderer === "canvas" ? "" : String(opacity);
+      // On phones the renderer fades the mesh directly, so the fixed scene
+      // doesn't need another compositing pass or a style write per frame.
+      if (!model || (desktop.matches && model.renderer === "webgl2")) {
+        backdrop.style.opacity = String(opacity);
+        opacity = 1;
+      } else if (backdrop.style.opacity) backdrop.style.opacity = "";
 
+      travel = route;
+      dirty = false;
+      // Touch scroll runs on the compositor. Counter-translating these layers
+      // from a scroll event would put them a frame behind the finger.
+      if (!desktop.matches) return;
       panels.forEach((item,i) => {
         const distance = model ? Math.max(-1, Math.min(1, i - route)) : 0;
         if (item.previous === distance) return;
@@ -117,8 +128,6 @@ export function FlowScene() {
           artwork.forEach(element => element.style.setProperty("--enter", enter));
         }
       });
-      travel = route;
-      dirty = false;
     }
 
     function draw() {
@@ -162,10 +171,12 @@ export function FlowScene() {
       }
       force = false;
       draw();
-      if (!pause.current) request();
+      // Two live video textures are moving here already. Hold the glass
+      // behind them at rest and wake it on the next scroll or style change.
+      if (!pause.current && (desktop.matches || travel !== 1)) request();
     }
     function request() {
-      if (!disposed && !frame && !document.hidden) frame = requestAnimationFrame(render);
+      if (!disposed && !frame && !document.hidden && !covered) frame = requestAnimationFrame(render);
     }
     function scroll() {
       if (window.scrollY === lastScroll) return;
@@ -175,43 +186,38 @@ export function FlowScene() {
     function refresh() { force = true; request(); }
     wake.current = refresh;
     function resize() {
-      viewport = Math.max(1,el.clientHeight);
+      viewport = Math.max(1, document.documentElement.clientHeight);
       const limit = Math.max(0, root.offsetHeight - viewport);
       for (const item of panels) {
         item.top = Math.min(limit, item.panel.offsetTop);
         item.previous = NaN;
       }
       flight.resize(viewport, limit);
-      model?.resize(el.clientWidth, viewport);
+      model?.resize(el.clientWidth, el.clientHeight);
       dirty = true;
       request();
     }
-    // Touch keeps the browser's native momentum and snap points.
-    let touchStart: number | undefined;
-    function settle(direction: number, threshold: number) {
-      if (!direction || document.querySelector("dialog[open]")) return;
-      const y = window.scrollY;
+    // Slow, short drags can snap back to the start, especially when leaving
+    // an oversized chapter. Assist only those gestures, never a fast fling.
+    let touchStart = NaN, startedAt = 0;
+    function touch(event: TouchEvent) {
+      touchStart = event.touches.length === 1 ? window.scrollY : NaN;
+      startedAt = event.timeStamp;
+    }
+    function release(event: TouchEvent) {
+      const y = window.scrollY, delta = y - touchStart;
+      if (covered || !delta || event.touches.length || Math.abs(delta) < viewport*.2 ||
+          Math.abs(delta) > (event.timeStamp-startedAt)*1.55 || document.querySelector("dialog[open]")) return;
       for (let i = 1; i < panels.length; i++) {
         const end = panels[i].top;
         const start = Math.max(panels[i-1].top, end - viewport);
         if (y <= start || y >= end) continue;
-        const distance = direction > 0 ? y-start : end-y;
-        if (distance >= threshold && distance < (end-start)*.5) {
-          window.scrollTo({ top: direction > 0 ? end : start, behavior: "smooth" });
+        const distance = delta > 0 ? y-start : end-y;
+        if (distance >= viewport*.2 && distance < (end-start)*.5) {
+          window.scrollTo({ top: delta > 0 ? end : start, behavior: "smooth" });
         }
         break;
       }
-    }
-    function touch(event: TouchEvent) {
-      flight.cancel();
-      touchStart = event.touches.length === 1 ? window.scrollY : undefined;
-    }
-    function release() {
-      if (touchStart === undefined) return;
-      const delta = window.scrollY - touchStart;
-      touchStart = undefined;
-      const threshold = viewport*.14;
-      if (Math.abs(delta) >= threshold) settle(Math.sign(delta), threshold);
     }
     function move(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
@@ -221,7 +227,7 @@ export function FlowScene() {
     function revealFocus(event: FocusEvent) {
       if (!(event.target instanceof HTMLElement) || !event.target.matches(":focus-visible")) return;
       const panel = event.target.closest<HTMLElement>(".chapter");
-      if (panel && Number(panel.style.getPropertyValue("--presence")) < .8) {
+      if (desktop.matches && panel && Number(panel.style.getPropertyValue("--presence")) < .8) {
         panel.scrollIntoView({ block: "start", behavior: "instant" });
       }
     }
@@ -283,11 +289,11 @@ export function FlowScene() {
     setReady(false);
     void start();
     if (motion) {
-      wrap.addEventListener("wheel", flight.wheel, { passive:false });
-      window.addEventListener("keydown", flight.cancel);
-      window.addEventListener("pointerdown", flight.cancel);
+      if (desktop.matches) wrap.addEventListener("wheel", flight.wheel, { passive:false });
       window.addEventListener("touchstart", touch, { passive:true });
       window.addEventListener("touchend", release, { passive:true });
+      window.addEventListener("keydown", flight.cancel);
+      window.addEventListener("pointerdown", flight.cancel);
     }
     window.addEventListener("scroll",scroll,{passive:true});
     window.addEventListener("pointermove",move,{passive:true});
@@ -301,10 +307,10 @@ export function FlowScene() {
       backdrop.removeAttribute("data-static");
       flight.cancel();
       wrap.removeEventListener("wheel",flight.wheel);
-      window.removeEventListener("keydown",flight.cancel);
-      window.removeEventListener("pointerdown",flight.cancel);
       window.removeEventListener("touchstart",touch);
       window.removeEventListener("touchend",release);
+      window.removeEventListener("keydown",flight.cancel);
+      window.removeEventListener("pointerdown",flight.cancel);
       window.removeEventListener("scroll",scroll);
       window.removeEventListener("pointermove",move);
       root.removeEventListener("focusin",revealFocus);

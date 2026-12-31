@@ -48,6 +48,7 @@ export default function Projects() {
         "@type": "CreativeWork",
         name: project.title,
         description: project.summary,
+        image: new URL(project.image, siteConfig.url).href,
         url: project.liveLink || siteConfig.url,
         keywords: project.technologies.join(", "),
         creator: {
