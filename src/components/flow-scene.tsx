@@ -61,7 +61,7 @@ export function FlowScene() {
       cue: panel.querySelector<HTMLElement>(".scroll-cue, .outro"),
       top: 0, previous: NaN,
     }));
-    const artwork = root.querySelectorAll<HTMLElement>("#work .paira img, #work .edition");
+    const artwork = root.querySelectorAll<HTMLElement>("#work .project-art img");
     const motion = !still && !matchMedia("(prefers-reduced-motion: reduce)").matches;
     const desktop = matchMedia("(hover: hover) and (pointer: fine)");
     const flight = createWheelFlight(panels, request);
@@ -126,9 +126,21 @@ export function FlowScene() {
       model?.draw(time, travel, x, y, palette, shape, opacity, document.documentElement.classList.contains("dark"));
     }
 
+    // The viewer is a direct child of body. Observe its removal as well as
+    // its insertion, since Back can unmount it before a close event fires.
+    let covered = !!document.querySelector(".work-stage");
+    const viewer = new MutationObserver(() => {
+      const open = !!document.querySelector(".work-stage");
+      if (open === covered) return;
+      covered = open;
+      if (covered) flight.cancel();
+      else refresh();
+    });
+    viewer.observe(document.body, { childList: true });
+
     function render(now: number) {
       frame = 0;
-      if (document.hidden) return;
+      if (document.hidden || covered) return;
       if (flight.advance(now)) dirty = true;
       const scrolling = dirty;
       if (dirty) position();
@@ -296,6 +308,7 @@ export function FlowScene() {
       window.removeEventListener("scroll",scroll);
       window.removeEventListener("pointermove",move);
       root.removeEventListener("focusin",revealFocus);
+      viewer.disconnect();
       document.removeEventListener("visibilitychange",refresh);
       el.removeEventListener("webglcontextlost",lost);
       el.removeEventListener("webglcontextrestored",start);

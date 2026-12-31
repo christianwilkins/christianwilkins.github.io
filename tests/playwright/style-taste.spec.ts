@@ -75,6 +75,9 @@ test("3D objects change live, persist independently of finish and reset", async 
 });
 
 test("the page settles on readable content in both directions", async ({ page, isMobile }) => {
+  // Exercise the oversized snap area on a short phone. Both films now fit
+  // in one chapter on taller phones, which the project tests cover.
+  if (isMobile) await page.setViewportSize({ width: 390, height: 620 });
   await page.goto("/");
   await expect(page.locator("canvas")).toHaveAttribute("data-ready", "true", { timeout: 12000 });
   await expect(page.locator("html")).toHaveCSS("scroll-snap-type", "y mandatory");

@@ -27,7 +27,9 @@ test("selected projects open directly and their details toggle", async ({ page }
   await page.goto("/");
   await page.getByRole("link", { name: "Scroll to explore" }).click();
   await expect(page.locator(".one-page")).toHaveAttribute("data-section", "work");
-  await page.locator('a[href="/projects#paira"]').click();
+  await page.getByRole("link", { name: "View Paira project" }).click();
+  const stage = page.getByRole("dialog", { name: "Paira" });
+  await stage.getByRole("link", { name: "Project details" }).click();
   const project = page.locator("#paira");
   await expect(project.getByRole("link", { name: "App Store" })).toBeVisible();
   await project.locator("summary").press("Enter");

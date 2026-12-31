@@ -172,33 +172,6 @@ html:has(.one-page) { scroll-padding: 0; }
 }
 .section-head a, .more-links a:not(.action) { letter-spacing: -.025em; }
 .section-head a:hover, .more-links a:not(.action):hover, .outro a:hover, .email:hover { color: var(--signal); }
-.chapter .showcase { gap: clamp(1.25rem,3vw,4rem); }
-.chapter .project-art { aspect-ratio: 1.55; }
-.chapter .showcase h3 { font-weight: 470; font-size: clamp(1.65rem,2.5vw,3.5rem); }
-.chapter .showcase h3 svg { width: .75em; }
-.project-art { container-type: inline-size; border-radius: var(--radius); isolation: isolate; }
-:root .project-art { box-shadow: none; border-color: #ffffff18; }
-:root .paira { background: linear-gradient(135deg,#b6c9e2,#f1d8dd 50%,#c398a1); }
-:root .rekive { background: linear-gradient(130deg,#b2532d,#ff956c 45%,#f2c0a5); }
-.paira img:first-child { translate: 0 calc(16% - 16% * var(--enter,1)); }
-.paira img:last-child { translate: 0 calc(25% - 25% * var(--enter,1)); }
-.edition {
-  position: absolute;
-  top: 10%;
-  width: 62%;
-  background: #f2efe9;
-  color: #202025;
-  padding: 2.5cqw;
-  text-align: center;
-  box-shadow: 1px 2px #d6cfc1, 2px 4px #eeeae1, 2px 5px #bab6ab, 2px 7px #eae7df, 0 5cqw 6cqw #501b0060;
-  transform: perspective(70cqw) rotateX(8deg) rotateZ(calc(20deg - 10deg * var(--enter,1)));
-  transition: translate var(--motion-duration-base);
-}
-.showcase a:hover .edition { translate: 0 -3%; }
-.edition b { font: bold 16cqw/.97 Georgia,serif; letter-spacing: -.078em; }
-.press { display: flex; justify-content: space-between; padding-block: .8cqw; margin: 1.5cqw 0; border-block: .23cqw solid; text-transform: uppercase; font: 1.7cqw/1.1 var(--font-geist-mono); }
-.print { background: #1c2133; color: #fa7546; overflow: hidden; }
-.print svg { width: 100%; }
 .biography { width: min(49%,42rem); margin-right: 0; }
 .biography p { font-size: clamp(1.1rem,1.32vw,1.65rem); letter-spacing: -.025em; max-width: 40ch; }
 .biography p:first-of-type { font-size: clamp(1.6rem,2.7vw,3.4rem); line-height: 1.22; letter-spacing: -.045em; margin-block: 2.4rem 1.55rem; text-wrap: balance; }
@@ -227,7 +200,6 @@ html:has(.one-page) { scroll-padding: 0; }
   .chapter:not(.opening) { padding-block: 7rem; }
   .chapter h2 { font-size: clamp(3.4rem,13vw,5.25rem); }
   .invitation h2 { font-size: 20vw; }
-  .chapter .showcase { gap: 2rem; }
   .section-head { flex-wrap: wrap; gap: 1rem; }
   .section-head a { font-size: .94rem; }
   .glass-scene::after, :root:not(.dark) .glass-scene::after { background: linear-gradient(180deg,var(--background),var(--frost) 34%, transparent 76%,var(--frost)),linear-gradient(120deg,var(--frost) 20%,transparent 63%); }

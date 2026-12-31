@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { PiPlus, PiArrowUpRight } from "react-icons/pi";
 import type { Project } from "@/data/projectsData";
 
@@ -44,6 +44,9 @@ export function ProjectCard({ project }: { project: Project }) {
           </section>
         </div>
         <div className="flex flex-wrap gap-5">
+          {project.demoLink && <Link className="ui-link" to={project.demoLink} state={{ fromShowcase: true }}>
+            Watch demo <PiArrowUpRight className="inline" />
+          </Link>}
           {links.map(([label, url]) => url && (
             <a key={label} href={url} className="ui-link" target="_blank" rel="noopener noreferrer">
               {label} <PiArrowUpRight className="inline" />

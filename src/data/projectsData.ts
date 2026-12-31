@@ -8,6 +8,7 @@ export interface Project {
   image: string;
   technologies: string[];
   liveLink?: string;
+  demoLink?: string;
   appStoreLink?: string;
   githubLink?: string;
   featured: boolean;
@@ -47,8 +48,7 @@ export const projects: Project[] = [
     description: "Aggregated news sources, applied NLP summarization, and surfaced multiple viewpoints in a clean, skimmable UI.",
     image: "",
     technologies: ["Python", "NLP", "React"],
-    liveLink: "https://rekive.ai",
-    githubLink: "https://github.com/christianwilkins/rekive",
+    demoLink: "/?project=rekive#work",
     featured: true,
     role: "Full-stack developer",
     timeline: "Ongoing",
@@ -70,6 +70,7 @@ export const projects: Project[] = [
     image: "",
     technologies: ["React Native", "Firebase", "Node.js"],
     liveLink: "https://www.joinpaira.com/",
+    demoLink: "/?project=paira#work",
     appStoreLink: "https://apps.apple.com/us/app/paira-double-dating/id6757456545",
     featured: true,
     role: "Backend Engineer",
