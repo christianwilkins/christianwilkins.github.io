@@ -87,6 +87,7 @@ export default function About() {
         and work alongside engineers on the design system and the code.
       </p>
       <nav className="flex flex-wrap gap-5 mt-6" aria-label="More about me">
+        <a href="/film" className="ui-link">Watch portfolio film</a>
         <Link href="/about/now" className="ui-link">Current focus</Link>
         <Link href="/about/uses" className="ui-link">Tools I use</Link>
         <Link href="/projects" className="ui-link">Projects</Link>

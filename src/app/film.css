@@ -1,0 +1,56 @@
+:root { color-scheme: dark; font: 15px/1.4 "Geist Variable", sans-serif; color: #f9f8f6; background: #0a090d; }
+* { box-sizing: border-box; }
+body, h1, h2, p { margin: 0; }
+body { min-height: 100svh; display: grid; place-items: center; background: radial-gradient(ellipse at 84% 37%, #281e3d 0%, transparent 53%), radial-gradient(ellipse at 25% 91%, #20171f, transparent 45%); }
+main { width: min(91vw, 1320px, max(720px, (87svh - 120px) * 16/9)); padding-block: clamp(18px, 3.2svh, 42px); }
+header, footer, nav, a, button, form, .play span { display: flex; align-items: center; }
+header, footer, form { justify-content: space-between; }
+header { margin-bottom: clamp(20px, 3svh, 38px); }
+footer { margin-top: clamp(18px, 3svh, 36px); gap: 24px; }
+nav { gap: .55rem; }
+a, button { font: inherit; font-weight: 470; letter-spacing: -.02em; color: inherit; gap: .52em; text-decoration: none; cursor: pointer; background: none; border: 0; padding: 0; }
+:is(nav,dialog) :is(a,button), .visit, .play span {
+  border-radius: 999px; border: 1px solid #ffffff2a; background: linear-gradient(150deg,#ffffff10,transparent),#ffffff04;
+  box-shadow: inset 0 1px 1px #ffffff15,0 4px 12px #0001; min-height: 44px; padding: 0 1.16em;
+}
+svg { display: block; }
+:not(.logo,.play) > svg:not([fill]) { width: 1.18em; height: 1.18em; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 2px solid #bfa9ff; outline-offset: 3px; }
+.visit, #copy, nav :is(a,button):hover, dialog button:hover { background: #f6f5f3; color: #101014; }
+.visit:hover, #copy:hover { background: #ded5ff; }
+.screen { position: relative; aspect-ratio: 16/9; border-radius: clamp(14px, 2.3vw, 32px); overflow: hidden; background: #09090b; box-shadow: 0 28px 70px #0005,0 0 0 1px #ffffff26; container-type: inline-size; }
+video { display: block; width: 100%; height: 100%; }
+.play { position: absolute; inset: 0; width: 100%; height: 100%; }
+.play[hidden] { display: none; }
+.play:focus-visible { outline-offset: -4px; }
+.play span { position: absolute; left: 6.2%; bottom: 10%; font-size: clamp(12px,1.55cqw,24px); gap: .72em; height: 3.05em; min-height: 0; padding-inline: 1.3em; background-color: #ffffff16; backdrop-filter: blur(16px); }
+.play:hover span { background: #faf9f8; color: #0b0b0e; }
+.play svg { width: 1em; }
+.play small { font: 500 .8em ui-monospace,monospace; opacity: .78; padding-left: .85em; border-left: 1px solid #8889; }
+h1, h2 { font-size: clamp(31px,3vw,46px); font-weight: 440; line-height: 1; letter-spacing: -.055em; }
+em { font: italic 1.09em/1 "Instrument Serif",serif; letter-spacing: -.035em; }
+p { font: 12px ui-monospace,monospace; color: #bdbac6; margin-top: 9px; letter-spacing: .04em; }
+dialog, [role=status]:not(:empty) { background: #17151eef; border: 1px solid #ffffff30; color: inherit; backdrop-filter: blur(30px); box-shadow: 0 16px 60px #0006; border-radius: 24px; }
+dialog { width: min(90vw, 520px); padding: 24px; }
+dialog::backdrop { background: #080710a6; }
+dialog h2 { font-size: 30px; }
+dialog form button { padding: 0; width: 44px; justify-content: center; }
+textarea { background: #08080d; color: #ddd9f0; border-radius: 14px; width: 100%; min-height: 142px; font: 13px/1.5 monospace; padding: 15px; margin: 18px 0; resize: vertical; border: 1px solid #ffffff24; }
+[role=status]:not(:empty) { position: fixed; padding: 12px 20px; left: 50%; bottom: 24px; transform: translateX(-50%); }
+@media (max-width: 720px) {
+  body { align-items: start; }
+  main { padding-block: 6vw; }
+  header { margin-bottom: 10vw; }
+  .logo svg { width: 44px; }
+  .visit { font-size: 14px; }
+  footer { flex-direction: column; align-items: start; margin-top: 8vw; }
+  nav { gap: .42rem; width: 100%; flex-wrap: wrap; }
+  nav :is(a,button) { justify-content: center; flex: auto; font-size: clamp(12px,3.2vw,15px); padding-inline: .75em; }
+}
+.embedded body { min-height: 0; height: 100dvh; align-items: center; background: #08080a; }
+.embedded main { width: 100%; padding: 0; }
+.embedded header, .embedded footer { display: none; }
+.embedded .screen { width: min(100vw, 100dvh * 16/9); margin: auto; border-radius: 0; box-shadow: none; }
+@container (max-width: 460px) {
+  .play span { font-size: clamp(9px, 3cqw, 12px); bottom: 7%; }
+}

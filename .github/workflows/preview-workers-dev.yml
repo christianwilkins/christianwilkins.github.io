@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Check and build the portfolio
+        env:
+          PREVIEW_ORIGIN: ${{ vars.PORTFOLIO_PREVIEW_ORIGIN || 'https://workers-dev.chriswiki.pages.dev' }}
         run: |
           npm run lint
           npm run typecheck
@@ -56,5 +58,11 @@ jobs:
             curl -fsSL --max-time 20 --retry 6 --retry-all-errors "$PREVIEW_URL$path" -o "$RUNNER_TEMP/page.html"
             grep -Fq "href=\"https://chriswiki.com${path%/}\"" "$RUNNER_TEMP/page.html"
             grep -Fq "$(basename dist/assets/index-*.js)" "$RUNNER_TEMP/page.html"
+          done
+          curl -fsSL --max-time 20 --retry 3 "$PREVIEW_URL/film" -o "$RUNNER_TEMP/film.html"
+          grep -Fq "$(basename dist/assets/film-*.js)" "$RUNNER_TEMP/film.html"
+          for file in portfolio-card.jpg portfolio-poster.jpg portfolio.mp4; do
+            curl -fsSL --max-time 60 --retry 3 "$PREVIEW_URL/media/$file" -o "$RUNNER_TEMP/$file"
+            cmp "dist/media/$file" "$RUNNER_TEMP/$file"
           done
           echo "Verified preview at [$PREVIEW_URL]($PREVIEW_URL)" >> "$GITHUB_STEP_SUMMARY"

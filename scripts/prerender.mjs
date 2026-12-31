@@ -20,12 +20,18 @@ try {
   const { pageInfo } = await vite.ssrLoadModule("/src/route-metadata.tsx");
   const { readStyle } = await vite.ssrLoadModule("/src/lib/style-config.ts");
   const attributes = Object.entries(readStyle()).map(([key, value]) => 'data-' + key + '="' + value + '"').join(" ");
-  const template = await readFile("dist/index.html", "utf8");
+  // Social crawlers fetch media without running the app. Keep canonicals on
+  // production while linking preview cards to the branch that serves them.
+  const origin = new URL(process.env.PREVIEW_ORIGIN || "https://chriswiki.com").origin;
+  const social = html => html.replace(/(<meta (?:property="og:|name="twitter:)[^>]*content=")https:\/\/chriswiki\.com/g,
+    (_, prefix) => prefix + origin);
+  const template = social(await readFile("dist/index.html", "utf8"));
+  await writeFile("dist/film.html", social(await readFile("dist/film.html", "utf8")));
   const urls = [];
   for (const path of Object.keys(pages)) {
     const { title, description, url, robots } = pageInfo(path, pages);
     const body = renderToStaticMarkup(createElement(StaticRouter, { location: path }, createElement(App, { Interior })));
-    const tags = { description, robots, "og:title": title, "og:url": url, "og:description": description,
+    const tags = { description, robots, "og:title": title, "og:url": origin + new URL(url).pathname, "og:description": description,
       "twitter:title": title, "twitter:description": description };
     const html = template
       .replace('<html lang="en">', '<html lang="en" ' + attributes + '>')
@@ -39,6 +45,7 @@ try {
     await writeFile(file, html);
     if (!robots.startsWith("noindex")) urls.push("  <url><loc>" + escape(url) + "</loc></url>");
   }
+  urls.push("  <url><loc>https://chriswiki.com/film</loc></url>");
   await writeFile("dist/sitemap.xml", [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls, '</urlset>', '',
