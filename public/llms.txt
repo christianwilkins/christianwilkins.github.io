@@ -1,9 +1,25 @@
 # Christian Wilkins
 
-Christian Wilkins is a software consultant and engineer focused on startups, product design systems, AI workflow automation, and hiring support in the United States.
+> Christian Wilkins is a US-based software consultant and product engineer. He helps startup teams scope, design and launch software, build design systems, automate workflows with AI and hire engineers.
 
-- Site: https://chriswiki.com
-- Consulting: https://chriswiki.com/consulting
-- Projects: https://chriswiki.com/projects
-- Thoughts: https://chriswiki.com/thoughts
-- Contact: https://chriswiki.com/contact
+## Work
+
+- [Projects](https://chriswiki.com/projects) includes Paira, a double dating and group chat app, and ReKive, a political news archive.
+- [Case studies](https://chriswiki.com/case-studies)
+- [Consulting approach](https://chriswiki.com/consulting)
+- [Services](https://chriswiki.com/services)
+- [Frequently asked questions](https://chriswiki.com/faq)
+
+## Background and writing
+
+- [About Christian](https://chriswiki.com/about)
+- [Current work](https://chriswiki.com/about/now)
+- [Technical writing](https://chriswiki.com/insights)
+- [Personal writing](https://chriswiki.com/thoughts)
+- [Resources for founders](https://chriswiki.com/resources)
+- [Tools and experiments](https://chriswiki.com/lab)
+
+## Contact
+
+- [Contact and book a 30-minute Google Meet](https://chriswiki.com/contact)
+- [Email Christian at Forgepeak Ventures](mailto:christian@forgepeakventures.com)

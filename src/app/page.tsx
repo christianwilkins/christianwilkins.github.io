@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { PiArrowDown, PiArrowUpRight, PiArrowUp } from "react-icons/pi";
+import { SelectedWork } from "@/components/projects/selected-work";
+import { FlowScene } from "@/components/flow-scene";
+import { thoughtPosts } from "@/data/thoughtsContent";
+import { designToCode, hireVsConsultant } from "@/data/featured-insights";
+import { email } from "@/data/contactData";
+import { BookCall, ContactLinks } from "@/components/contact-links";
 import { siteConfig } from "@/data/siteConfig";
 
 export const metadata: Metadata = {
@@ -47,50 +53,69 @@ export default function Home() {
   };
 
   return (
-    <div className="animate-rise-in">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeSchema) }} />
-      <h1 className="ui-label text-3xl sm:text-4xl font-bold mb-5 sm:mb-6 font-heading">
-        Software consulting for startups
-      </h1>
-      <p className="mb-4 text-base sm:text-lg leading-relaxed">
-        I&apos;m a software consultant and product engineer helping early stage and growth teams ship faster.
-        Based in the United States<span className="hidden sm:inline"> and a United States citizen</span>.
-      </p>
-      <p className="mb-4 text-base sm:text-lg leading-relaxed">
-        I focus on design systems, front end architecture, and AI workflow automation.
-      </p>
-      <p className="mb-4 text-base sm:text-lg leading-relaxed">
-        Explore my <Link href="/consulting" className="ui-link">consulting</Link>{" and "}
-        <Link href="/projects" className="ui-link">project work</Link>.
-      </p>
-      <div className="mt-6">
-        <Button asChild size="lg">
-          <Link href="/contact" className="ui-label">
-            Start a project
-          </Link>
-        </Button>
-      </div>
-      <div className="mt-8 space-y-6">
-        <section className="ui-section space-y-3">
-          <h2 className="ui-label text-xl font-semibold font-heading">Current focus</h2>
-          <ul className="list-disc space-y-2 pl-5 text-sm sm:text-base text-muted-foreground">
-            <li>Product audits and 2 to 6 week delivery plans.</li>
-            <li>Design systems and UI architecture for fast moving teams.</li>
-            <li>AI workflow automation and production ready Next.js delivery.</li>
-          </ul>
-        </section>
-        <section className="ui-section space-y-2">
-          <h2 className="ui-label text-xl font-semibold font-heading">Explore</h2>
-          <div className="flex flex-wrap gap-3 text-sm">
-            <Link href="/consulting" className="ui-link">
-              Consulting
-            </Link>
-            <Link href="/projects" className="ui-link">
-              Projects
-            </Link>
+      <FlowScene />
+      <section id="intro" className="chapter opening">
+        <div className="opening-copy">
+          <h1>Christian <em>Wilkins</em></h1>
+          <p>Software consultant <i>&amp;</i> product engineer</p>
+        </div>
+        <a className="scroll-cue" href="#work"><span><PiArrowDown size={20} /></span>Scroll to explore</a>
+      </section>
+      <section id="work" className="chapter">
+        <div className="chapter-body">
+          <div className="section-head">
+            <h2>Selected <em>work</em></h2>
+            <Link href="/projects">All projects <PiArrowUpRight /></Link>
           </div>
-        </section>
-      </div>
-    </div>
+          <SelectedWork />
+        </div>
+      </section>
+      <section id="about" className="chapter">
+        <div className="chapter-body biography">
+          <h2>About <em>me</em></h2>
+          <p>I help founders figure out what to build next. Then I work with their teams to ship it.</p>
+          <p>Based in the US, I work across product design, front-end engineering and AI automation. A typical project starts with a product review and a plan for the next two to six weeks.</p>
+          <div className="more-links">
+            <Link href="/consulting">Consulting <PiArrowUpRight /></Link>
+            <Link href="/about">More about me <PiArrowUpRight /></Link>
+          </div>
+        </div>
+      </section>
+      <section id="writing" className="chapter">
+        <div className="chapter-body articles">
+          <div className="section-head">
+            <h2>Writing</h2>
+            <Link href="/insights">All insights <PiArrowUpRight /></Link>
+          </div>
+          {[
+            { post: thoughtPosts[0], type: "Thoughts", route: "thoughts" },
+            ...[designToCode, hireVsConsultant].map(post => ({ post, type: "Insights", route: "insights" })),
+          ].map(({ post, type, route }) => (
+            <Link className="story" key={post.slug} href={`/${route}/${post.slug}`}>
+              <small>{type}</small><span>{post.title}</span><PiArrowUpRight />
+            </Link>
+          ))}
+          <div className="more-links"><Link href="/thoughts">Personal notes <PiArrowUpRight /></Link>
+            <Link href="/lab">Experiments <PiArrowUpRight /></Link></div>
+        </div>
+      </section>
+      <section id="contact" className="chapter">
+        <div className="chapter-body invitation">
+          <h2>Let’s <em>talk.</em></h2>
+          <a className="email" href={email.url}>{email.url.slice(7)} <PiArrowUpRight /></a>
+          <div className="more-links">
+            <BookCall label="Schedule 30 minutes" />
+            <ContactLinks compact />
+          </div>
+        </div>
+        <footer className="outro">
+          <span>© {new Date().getFullYear()} Christian Wilkins</span>
+          <Link href="/terminal">Terminal</Link>
+          <a href="#intro">Back to top <PiArrowUp /></a>
+        </footer>
+      </section>
+    </>
   );
 }

@@ -1,3 +1,5 @@
+import { designToCode, hireVsConsultant } from "./featured-insights";
+
 export interface InsightSection {
   title?: string;
   content: string[];
@@ -210,8 +212,7 @@ export const insightPosts: InsightPost[] = [
     ],
   },
   {
-    slug: "hire-vs-consultant",
-    title: "Hire vs. consultant: a simple decision guide",
+    ...hireVsConsultant,
     description:
       "How to decide when you need a full-time hire and when a consultant is the faster option.",
     date: "2026-01-21",
@@ -460,8 +461,7 @@ export const insightPosts: InsightPost[] = [
     ],
   },
   {
-    slug: "design-to-code-without-handoff",
-    title: "Design to code without the handoff",
+    ...designToCode,
     description:
       "Why design-to-code workflows are tightening and how I keep teams shipping from a shared system.",
     date: "2026-01-19",

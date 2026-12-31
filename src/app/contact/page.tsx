@@ -85,29 +85,14 @@ export default function Contact() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <h1 className="ui-label text-3xl sm:text-4xl font-bold mb-5 sm:mb-6 font-heading">Contact</h1>
-      <p className="mb-6 sm:mb-8 text-base sm:text-lg leading-relaxed">
-        Feel free to reach out and connect with me. <br /> <br />
-        <span className="hidden sm:inline text-sm text-muted-foreground">
-          (Prefer to start with email? Send a short note and we can book if it&apos;s a fit.)
-        </span>
+      <p className="mb-9 text-lg text-muted-foreground max-w-xl">
+        Tell me what you’re building, who it’s for and when you need it. A rough budget helps me suggest a starting point.
       </p>
-      <div className="mb-6 sm:mb-8 space-y-3">
-        <h2 className="ui-label text-xl font-semibold font-heading">A strong first note includes</h2>
-        <ul className="list-disc space-y-2 pl-5 text-sm sm:text-base text-muted-foreground">
-          <li>What you&apos;re building and who it&apos;s for.</li>
-          <li>Timeline, stage, and any hard constraints.</li>
-          <li>Budget range or engagement size, if known.</li>
-        </ul>
-        <div className="flex flex-wrap gap-3 text-sm">
-          <Link href="/services" className="ui-link">
-            Services
-          </Link>
-          <Link href="/consulting" className="ui-link">
-            Consulting
-          </Link>
-        </div>
-      </div>
       <ContactLinks />
+      <div className="flex gap-5 mt-8">
+        <Link href="/services" className="ui-link">Services</Link>
+        <Link href="/consulting" className="ui-link">Consulting</Link>
+      </div>
     </div>
   );
 }

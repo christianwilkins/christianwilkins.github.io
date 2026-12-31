@@ -4,17 +4,21 @@ export interface ContactLink {
   url: string;
 }
 
+export const booking = {
+  id: "call",
+  label: "Book a Call",
+  url: "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1uWHHDYwrab_pBf9gG2XDuevL4Tiqh5DhW8fp0cF7Mexko_7T_DgVLHz8TaDpuWH5YFGE6qXCp",
+} as const;
+
+export const email = {
+  id: "email",
+  label: "Email",
+  url: "mailto:christian@forgepeakventures.com",
+} as const;
+
 export const contactLinks: ContactLink[] = [
-  {
-    id: "call",
-    label: "Book a Call",
-    url: "https://cal.com/christianwilkins/book?duration=15",
-  },
-  {
-    id: "email",
-    label: "Email",
-    url: "mailto:christian.wilkins.careers@gmail.com",
-  },
+  booking,
+  email,
   {
     id: "github",
     label: "GitHub",
@@ -27,7 +31,7 @@ export const contactLinks: ContactLink[] = [
   },
   {
     id: "twitter",
-    label: "Twitter",
+    label: "X (Twitter)",
     url: "https://x.com/christian_wilki",
   },
 ];

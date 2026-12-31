@@ -79,19 +79,18 @@ export default function About() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <h1 className="ui-label text-3xl sm:text-4xl font-bold mb-5 sm:mb-6 font-heading">About</h1>
       <p className="mb-4 text-base sm:text-lg leading-relaxed">
-        I&apos;m a software consultant and engineer focused on startups, product design systems, and delivery quality.
-        Based in the United States and a United States citizen.
+        I’m a software consultant and product engineer based in the United States. I’m a US citizen. I work with
+        founders and startup teams on product design, front-end engineering and AI workflow automation.
       </p>
       <p className="mb-4 text-base sm:text-lg leading-relaxed">
-        I work across product design, front end engineering, and AI workflow automation.
+        I review the product with the team, help plan the next two to six weeks of development,
+        and work alongside engineers on the design system and the code.
       </p>
-      <p className="mb-4 text-base sm:text-lg leading-relaxed">
-        Review recent{" "}
-        <Link href="/projects" className="ui-link">
-          projects
-        </Link>
-        .
-      </p>
+      <nav className="flex flex-wrap gap-5 mt-6" aria-label="More about me">
+        <Link href="/about/now" className="ui-link">Current focus</Link>
+        <Link href="/about/uses" className="ui-link">Tools I use</Link>
+        <Link href="/projects" className="ui-link">Projects</Link>
+      </nav>
       <div className="mt-6">
         <Button asChild size="lg">
           <Link href="/contact" className="ui-label">

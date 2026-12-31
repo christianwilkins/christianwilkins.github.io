@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
+import { PiArrowUpRight } from "react-icons/pi";
 import {
   getThoughtReadingTime,
   thoughtPosts,
@@ -47,9 +47,6 @@ export default function ThoughtsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }}
       />
       <header className="space-y-4">
-        <Badge variant="secondary" className="text-xs">
-          Thoughts
-        </Badge>
         <h1 className="ui-label text-3xl font-bold font-heading sm:text-4xl">
           {thoughtsIntro.title}
         </h1>
@@ -66,15 +63,15 @@ export default function ThoughtsPage() {
             <Link
               key={post.slug}
               href={`/thoughts/${post.slug}`}
-              className="group rounded-2xl border border-border/70 bg-background/70 p-5 transition-colors hover:bg-muted/30"
+              className="thought-link"
             >
               <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                 <span>{post.date}</span>
                 <span>•</span>
                 <span>{getThoughtReadingTime(post)}</span>
               </div>
-              <h2 className="mt-3 text-xl font-semibold group-hover:text-primary">
-                {post.title}
+              <h2 className="mt-3 text-3xl tracking-tight font-medium flex justify-between items-center gap-4">
+                {post.title} <PiArrowUpRight />
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">{post.description}</p>
               {post.tags.length > 0 && (
@@ -82,9 +79,9 @@ export default function ThoughtsPage() {
                   {post.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-border/70 px-2 py-1 text-muted-foreground"
+                      className="font-mono text-muted-foreground"
                     >
-                      {tag}
+                      #{tag}
                     </span>
                   ))}
                 </div>

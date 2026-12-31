@@ -1,5 +1,9 @@
-Christian Wilkins is a software consultant and engineer focused on startups, product design systems, AI workflow automation, and hiring support in the United States.
+Christian Wilkins is a software consultant and product engineer based in the United States. He helps startups launch products, build design systems, automate workflows with AI and hire engineers.
 
-Canonical site: https://chriswiki.com
-Thoughts: https://chriswiki.com/thoughts
-Contact: https://chriswiki.com/contact
+Portfolio https://chriswiki.com/
+Work https://chriswiki.com/projects
+Consulting https://chriswiki.com/consulting
+Questions https://chriswiki.com/faq
+Writing https://chriswiki.com/insights
+Email and 30-minute call scheduling https://chriswiki.com/contact
+Full site index https://chriswiki.com/sitemap.xml

@@ -3,48 +3,57 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Match the first paint to the theme before the React app takes over.
+      try {
+        const theme = localStorage.getItem("theme") || "dark";
+        if (theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch {}
+    </script>
     <title>Christian Wilkins</title>
     <meta
       name="description"
-      content="Software consultant and product engineer."
+      content="Christian Wilkins helps startups design, build and launch software, from product interfaces to AI workflow automation."
     />
     <meta name="application-name" content="Christian Wilkins Software Consultant and Engineer" />
     <meta name="author" content="Christian Wilkins" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://chriswiki.com/" />
     <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" href="/favicon.ico" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/logo192.png" />
     <meta property="og:title" content="Christian Wilkins" />
     <meta
       property="og:description"
-      content="Software consultant and product engineer."
+      content="Christian Wilkins helps startups design, build and launch software, from product interfaces to AI workflow automation."
     />
     <meta property="og:url" content="https://chriswiki.com/" />
     <meta property="og:site_name" content="Chris Wiki" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content="https://chriswiki.com/opengraph-image.png?v=20260702-simple" />
-    <meta property="og:image:secure_url" content="https://chriswiki.com/opengraph-image.png?v=20260702-simple" />
+    <meta property="og:image" content="https://chriswiki.com/opengraph-image.png?v=prism" />
+    <meta property="og:image:secure_url" content="https://chriswiki.com/opengraph-image.png?v=prism" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Christian Wilkins with the line Software consultant and product engineer."
+      content="Christian Wilkins, software consultant and product engineer, with a luminous ribbon of glass."
     />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#09090b" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Christian Wilkins" />
     <meta
       name="twitter:description"
-      content="Software consultant and product engineer."
+      content="Christian Wilkins helps startups design, build and launch software, from product interfaces to AI workflow automation."
     />
-    <meta name="twitter:image" content="https://chriswiki.com/opengraph-image.png?v=20260702-simple" />
+    <meta name="twitter:image" content="https://chriswiki.com/opengraph-image.png?v=prism" />
     <meta
       name="twitter:image:alt"
-      content="Christian Wilkins with the line Software consultant and product engineer."
+      content="Christian Wilkins, software consultant and product engineer, with a luminous ribbon of glass."
     />
   </head>
   <body>

@@ -1,6 +1,7 @@
 import { siteConfig } from "@/data/siteConfig";
 
 export interface Project {
+  id: string;
   title: string;
   summary: string;
   description: string;
@@ -18,18 +19,19 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    title: "Resume Tailor Ai Project",
-    summary: "Ai powered resume tailoring for Ats friendly applications.",
+    id: "resume-tailor",
+    title: "Resume Tailor AI",
+    summary: "Tailored résumés based on job descriptions.",
     description: "Built a product that extracts job requirements, generates targeted resume bullets, and keeps edits structured and consistent.",
     image: "",
-    technologies: ["Next.js", "OpenAi Api", "Tailwind CSS"],
+    technologies: ["Next.js", "OpenAI API", "Tailwind CSS"],
     liveLink: "https://resumetailor.ai",
     githubLink: "https://github.com/christianwilkins/resume-tailor",
     featured: true,
-    role: "Full stack Developer",
+    role: "Full-stack developer",
     timeline: "Side project",
     highlights: [
-      "Integrated Llm workflows for targeted rewrites.",
+      "Integrated LLM workflows for targeted rewrites.",
       "Built a structured editing experience for resumes.",
       "Added guardrails for tone, length, and clarity.",
     ],
@@ -39,18 +41,19 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: "ReKive Ai Politics Project",
-    summary: "Ai platform for balanced political analysis and news summaries.",
-    description: "Aggregated news sources, applied Nlp summarization, and surfaced multiple viewpoints in a clean, skimmable UI.",
+    id: "rekive",
+    title: "ReKive",
+    summary: "Political news summaries from multiple perspectives.",
+    description: "Aggregated news sources, applied NLP summarization, and surfaced multiple viewpoints in a clean, skimmable UI.",
     image: "",
-    technologies: ["Python", "Nlp", "React"],
+    technologies: ["Python", "NLP", "React"],
     liveLink: "https://rekive.ai",
     githubLink: "https://github.com/christianwilkins/rekive",
     featured: true,
-    role: "Full stack Developer",
+    role: "Full-stack developer",
     timeline: "Ongoing",
     highlights: [
-      "Built ingestion pipeline for multi source news.",
+      "Built ingestion pipeline for multi-source news.",
       "Implemented summarization and clustering for topic coverage.",
       "Designed transparency signals around sources.",
     ],
@@ -60,9 +63,10 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: "Paira Double Dating App Project",
-    summary: "Mobile app for double date matching with real time messaging.",
-    description: "Designed backend architecture and messaging features for paired matches, focusing on reliable real time experiences.",
+    id: "paira",
+    title: "Paira",
+    summary: "Double dating with paired matches and group chat.",
+    description: "Designed backend architecture and messaging features for paired matches, focusing on reliable real-time experiences.",
     image: "",
     technologies: ["React Native", "Firebase", "Node.js"],
     liveLink: "https://www.joinpaira.com/",
@@ -72,7 +76,7 @@ export const projects: Project[] = [
     timeline: "Product prototype",
     highlights: [
       "Designed data models for paired matchmaking.",
-      "Built real time chat flows for group conversations.",
+      "Built real-time chat flows for group conversations.",
       "Added safeguards for reliable message delivery.",
     ],
     impact: [
@@ -81,11 +85,12 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: "This Portfolio Website",
-    summary: "Next.js and Tailwind portfolio with custom, reusable UI components.",
+    id: "portfolio",
+    title: "Personal portfolio",
+    summary: "A scrolling portfolio with a custom WebGL ribbon and a working terminal.",
     description: "Designed a clean visual system, built modular components, and optimized layout for clarity and responsiveness.",
     image: "",
-    technologies: ["Next.js", "Tailwind CSS", "Shadcn UI"],
+    technologies: ["Vite", "React", "Three.js", "Tailwind CSS"],
     liveLink: siteConfig.url,
     githubLink: "https://github.com/christianwilkins/christianwilkins.github.io",
     featured: true,
@@ -102,9 +107,10 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: "RecycleMe Mobile App",
+    id: "recycleme",
+    title: "RecycleMe",
     summary: "Computer vision mobile app to identify recyclable materials.",
-    description: "Integrated on device vision models and crafted a camera first Flutter experience with clear recycling guidance.",
+    description: "Integrated on-device vision models and crafted a camera-first Flutter experience with clear recycling guidance.",
     image: "",
     technologies: ["Flutter", "TensorFlow Lite", "Dart"],
     liveLink: "https://recycleme.app",
@@ -113,8 +119,8 @@ export const projects: Project[] = [
     role: "Mobile Developer",
     timeline: "Prototype",
     highlights: [
-      "Integrated lightweight on device inference.",
-      "Designed camera first UI flows.",
+      "Integrated lightweight on-device inference.",
+      "Designed camera-first UI flows.",
       "Mapped classifications to recycling guidance.",
     ],
     impact: [
@@ -123,11 +129,12 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: "Ros2 Car Capstone Project",
-    summary: "Autonomous navigation and obstacle avoidance with Ros2.",
+    id: "ros2",
+    title: "Autonomous car",
+    summary: "Autonomous navigation and obstacle avoidance with ROS 2.",
     description: "Implemented navigation behavior, sensor integration, and obstacle avoidance routines, validated in simulation and on hardware.",
     image: "",
-    technologies: ["Ros2", "Python", "C++"],
+    technologies: ["ROS 2", "Python", "C++"],
     liveLink: "https://msu.edu",
     githubLink: "https://github.com/christianwilkins/ros2-car",
     featured: false,
@@ -135,7 +142,7 @@ export const projects: Project[] = [
     timeline: "Senior capstone",
     highlights: [
       "Implemented navigation and obstacle avoidance routines.",
-      "Integrated sensors and Ros2 nodes for autonomy.",
+      "Integrated sensors and ROS 2 nodes for autonomy.",
       "Tuned behaviors through simulation testing.",
     ],
     impact: [
@@ -144,7 +151,8 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: "JPMorgan Summer Intern Project",
+    id: "jpmorgan",
+    title: "JPMorgan Chase",
     summary: "Enterprise developer tooling to streamline engineering workflows and reduce friction.",
     description: "Contributed to internal tools used by engineering teams, focusing on reliability, automation, and a cleaner developer experience.",
     image: "",
@@ -160,14 +168,15 @@ export const projects: Project[] = [
       "Worked within enterprise code review and testing practices.",
     ],
     impact: [
-      "Reduced day to day friction for engineers.",
+      "Reduced day-to-day friction for engineers.",
       "Improved maintainability through cleanup and documentation.",
     ],
   },
   {
-    title: "Configura Summer Intern Project",
+    id: "configura",
+    title: "Configura",
     summary: "Client focused enhancements to enterprise space planning software.",
-    description: "Implemented features for a specific client and refined UI flows across the React front end and C sharp services.",
+    description: "Implemented features for a specific client and refined UI flows across the React front end and C# services.",
     image: "",
     technologies: ["C#", "React", "TypeScript"],
     liveLink: "https://configura.com",
@@ -178,7 +187,7 @@ export const projects: Project[] = [
     highlights: [
       "Delivered client requested features on a tight timeline.",
       "Bridged front end UI updates with backend logic.",
-      "Partnered with Qa to validate release readiness.",
+      "Partnered with QA to validate release readiness.",
     ],
     impact: [
       "Enhanced client workflows with tailored features.",

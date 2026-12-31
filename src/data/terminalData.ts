@@ -27,61 +27,6 @@ export interface TerminalSocialLink {
   value: string;
 }
 
-export interface TerminalOutputLine {
-  text: string;
-  tone?: "default" | "muted" | "accent" | "success" | "error" | "system";
-}
-
-export interface TerminalPromptSegment {
-  id: string;
-  label: string;
-  tone: "a" | "b" | "c" | "muted";
-}
-
-export const terminalPageContent = {
-  badge: "ChrisWiki OS",
-  badgeNote: "Command deck",
-  title: "Terminal",
-  description: "A modular command surface that routes the portfolio and remixes the live style system.",
-};
-
-export const terminalConsoleCopy = {
-  title: "ChrisWiki OS Console",
-  subtitle: "Live routing, style controls, and modules",
-  windowBadge: "Beta",
-  modulePanelTitle: "Active Module",
-  modulePanelSubtitle: "ChrisWiki OS workspace",
-  quickCommandsTitle: "Quick Commands",
-  quickCommandsAction: "Activate",
-  systemPulseTitle: "System Pulse",
-  systemPulseButton: "Snapshot Status",
-  inputPlaceholder: "Type a command...",
-  inputTip: "Tip: use ↑ ↓ to cycle history. Ctrl+L clears the console.",
-  promptUser: "cw@os",
-  promptShort: "cw",
-  promptSymbol: "❯",
-};
-
-export const terminalWindowCopy = {
-  title: "cw@os — zsh",
-  status: "active",
-  inputPlaceholder: "Type a command...",
-  inputHint: "Press Enter to run. Use ↑ ↓ for history.",
-  promptSegments: [
-    { id: "user", label: "chris", tone: "a" },
-    { id: "path", label: "~/christianwilkins", tone: "b" },
-    { id: "git", label: "main", tone: "c" },
-  ] satisfies TerminalPromptSegment[],
-};
-
-export const terminalBootSequence: TerminalOutputLine[] = [
-  { text: "ChrisWiki OS v0.9.1", tone: "system" },
-  { text: "Boot sequence: ready", tone: "muted" },
-  { text: "Modules online: navigator, atlas, relay, chronicle, style-lab, signal, wiki", tone: "muted" },
-  { text: "Type 'help' to list commands.", tone: "accent" },
-  { text: "Try: open projects | style palette gallery | launch wiki", tone: "muted" },
-];
-
 export const terminalProfile = [
   "Christian Wilkins",
   "Software consultant and engineer",
@@ -112,7 +57,8 @@ const labRoutes: TerminalRoute[] = [
 
 export const terminalRoutes: TerminalRoute[] = [
   ...primaryNavItems.map((item) => ({ id: item.id, label: item.label, path: item.href })),
-  { id: "about", label: "About", path: "/" },
+  { id: "home", label: "Home", path: "/" },
+  { id: "about", label: "About", path: "/about" },
   { id: "consulting", label: "Consulting", path: "/consulting" },
   ...labRoutes,
 ];
@@ -192,7 +138,7 @@ export const terminalModules: TerminalModule[] = [
     title: "Style Lab",
     status: "Live",
     description: "Palette, layout, and motion control",
-    commands: ["style palette gallery", "style layout atelier", "style ambient on"],
+    commands: ["style palette tide", "style motion still", "theme dark"],
     details: [
       "Changes sync with the Style drawer instantly.",
       "Use 'style list' to browse options.",

@@ -26,6 +26,8 @@ const statusStyles: Record<LearningModule["status"], string> = {
 
 const learningDescription = "Learning Hub with practical experiments in UI systems, state models, and interaction design.";
 
+export const metadata = { title: "Learning Hub | Christian Wilkins", description: learningDescription };
+
 function ModuleCard({ module }: { module: LearningModule }) {
   const card = (
     <Card

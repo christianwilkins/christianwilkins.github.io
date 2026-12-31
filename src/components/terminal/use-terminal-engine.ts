@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { projects } from "@/data/projectsData";
 import {
-  terminalBootSequence,
   terminalCommandGuide,
   terminalModules,
   terminalRoutes,
@@ -17,11 +16,11 @@ import {
   terminalPingMessage,
 } from "@/data/terminalData";
 import {
-  STORAGE_KEYS,
+  readStyle,
   presets,
   styleOptions,
-  setRootData,
-  setRootPreset,
+  selectPreset,
+  setStyleValue,
   type StyleSettingKey,
 } from "@/lib/style-config";
 
@@ -34,47 +33,18 @@ export interface TerminalEntry {
   tone?: OutputTone;
 }
 
-interface UseTerminalEngineOptions {
-  bootOnMount?: boolean;
-}
+const styleOptionIds = Object.fromEntries(
+  Object.entries(styleOptions).map(([key, options]) => [key, options.map(option => option.id)])
+) as Record<StyleSettingKey, string[]>;
 
-const styleOptionIds: Record<StyleSettingKey, string[]> = {
-  palette: styleOptions.palette.map((item) => item.id),
-  font: styleOptions.font.map((item) => item.id),
-  typography: styleOptions.typography.map((item) => item.id),
-  motion: styleOptions.motion.map((item) => item.id),
-  section: styleOptions.section.map((item) => item.id),
-  link: styleOptions.link.map((item) => item.id),
-  blur: styleOptions.blur.map((item) => item.id),
-  radius: styleOptions.radius.map((item) => item.id),
-  shadow: styleOptions.shadow.map((item) => item.id),
-  density: styleOptions.density.map((item) => item.id),
-  ambient: styleOptions.ambient.map((item) => item.id),
-  layout: styleOptions.layout.map((item) => item.id),
-  align: styleOptions.align.map((item) => item.id),
-  nav: styleOptions.nav.map((item) => item.id),
-  case: styleOptions.case.map((item) => item.id),
-  terminal: styleOptions.terminal.map((item) => item.id),
-};
-
-export function useTerminalEngine(options: UseTerminalEngineOptions = {}) {
-  const { bootOnMount = true } = options;
+export function useTerminalEngine() {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const [history, setHistory] = React.useState<TerminalEntry[]>([]);
   const [input, setInput] = React.useState("");
-  const [activeModuleId, setActiveModuleId] = React.useState(terminalModules[0]?.id ?? "navigator");
   const [historyIndex, setHistoryIndex] = React.useState<number | null>(null);
-  const [styleSnapshot, setStyleSnapshot] = React.useState({
-    palette: "chimero",
-    layout: "classic",
-    nav: "top",
-  });
-  const inputRef = React.useRef<HTMLInputElement>(null);
-  const endRef = React.useRef<HTMLDivElement>(null);
   const entryId = React.useRef(0);
 
-  const activeModule = terminalModules.find((module) => module.id === activeModuleId) ?? terminalModules[0];
 
   const nextId = React.useCallback(() => {
     entryId.current += 1;
@@ -110,52 +80,6 @@ export function useTerminalEngine(options: UseTerminalEngineOptions = {}) {
     [nextId]
   );
 
-  const refreshStyleSnapshot = React.useCallback(() => {
-    if (typeof document === "undefined") return;
-    const { palette, layout, nav } = document.documentElement.dataset;
-    setStyleSnapshot({
-      palette: palette ?? "chimero",
-      layout: layout ?? "classic",
-      nav: nav ?? "top",
-    });
-  }, []);
-
-  React.useEffect(() => {
-    if (!bootOnMount || history.length) return;
-    const timeouts = terminalBootSequence.map((line, index) =>
-      window.setTimeout(() => {
-        pushOutput([line.text], line.tone ?? "default");
-      }, index * 140)
-    );
-
-    return () => {
-      timeouts.forEach((timeout) => window.clearTimeout(timeout));
-    };
-  }, [bootOnMount, history.length, pushOutput]);
-
-  React.useEffect(() => {
-    if (!bootOnMount) return;
-    inputRef.current?.focus();
-  }, [bootOnMount]);
-
-  React.useEffect(() => {
-    refreshStyleSnapshot();
-  }, [refreshStyleSnapshot]);
-
-  React.useEffect(() => {
-    if (typeof document === "undefined") return;
-    const observer = new MutationObserver(() => refreshStyleSnapshot());
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-palette", "data-layout", "data-nav"],
-    });
-    return () => observer.disconnect();
-  }, [refreshStyleSnapshot]);
-
-  React.useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [history]);
-
   const commandHistory = React.useMemo(
     () => history.filter((entry) => entry.type === "input").map((entry) => entry.content),
     [history]
@@ -173,20 +97,6 @@ export function useTerminalEngine(options: UseTerminalEngineOptions = {}) {
     pushOutput(["Modules:", ...lines], "system");
   }, [pushOutput]);
 
-  const setStyleValue = React.useCallback(
-    (key: StyleSettingKey, value: string, markCustom = true) => {
-      if (typeof window === "undefined") return;
-      localStorage.setItem(STORAGE_KEYS[key], value);
-      if (markCustom) {
-        localStorage.setItem(STORAGE_KEYS.preset, "custom");
-        setRootPreset("custom");
-      }
-      setRootData(key, value);
-      refreshStyleSnapshot();
-    },
-    [refreshStyleSnapshot]
-  );
-
   const applyPreset = React.useCallback((presetId: string) => {
     if (typeof window === "undefined") return;
     const preset = presets.find((item) => item.id === presetId);
@@ -194,14 +104,9 @@ export function useTerminalEngine(options: UseTerminalEngineOptions = {}) {
       pushOutput([`Preset '${presetId}' not found.`], "error");
       return;
     }
-    Object.entries(preset.values).forEach(([key, value]) => {
-      setStyleValue(key as StyleSettingKey, value, false);
-    });
-    localStorage.setItem(STORAGE_KEYS.preset, preset.id);
-    setRootPreset(preset.id);
-    refreshStyleSnapshot();
+    selectPreset(preset);
     pushOutput([`Preset applied: ${preset.name}`], "success");
-  }, [pushOutput, refreshStyleSnapshot, setStyleValue]);
+  }, [pushOutput]);
 
   const handleStyle = React.useCallback(
     (args: string[]) => {
@@ -255,7 +160,7 @@ export function useTerminalEngine(options: UseTerminalEngineOptions = {}) {
       setStyleValue(key, second ?? "");
       pushOutput([`Updated ${key} to ${second}.`], "success");
     },
-    [applyPreset, pushOutput, setStyleValue]
+    [applyPreset, pushOutput]
   );
 
   const resolveRoute = React.useCallback((target: string) => {
@@ -359,29 +264,25 @@ export function useTerminalEngine(options: UseTerminalEngineOptions = {}) {
         pushOutput([`Module not found: ${target}`], "error");
         return;
       }
-      setActiveModuleId(moduleEntry.id);
-      pushOutput([`Module active: ${moduleEntry.title}`], "success");
+      pushOutput([moduleEntry.title, ...moduleEntry.details, moduleEntry.commands.join(" · ")], "system");
     },
     [listModules, pushOutput]
   );
 
   const handleStatus = React.useCallback(() => {
     const now = new Date();
+    const styleSnapshot = readStyle();
     const snapshot = [
       `Theme: ${theme ?? "system"}`,
       `Time: ${now.toLocaleTimeString()}`,
-      `Layout: ${styleSnapshot.layout}`,
+      `Shape: ${styleSnapshot.shape}`,
       `Palette: ${styleSnapshot.palette}`,
-      `Nav: ${styleSnapshot.nav}`,
+      `Motion: ${styleSnapshot.motion}`,
     ];
     pushOutput(["Status:", ...snapshot], "system");
-  }, [pushOutput, styleSnapshot, theme]);
+  }, [pushOutput, theme]);
 
   const handleWiki = React.useCallback(() => {
-    const wikiModule = terminalModules.find((item) => item.id === "wiki");
-    if (wikiModule) {
-      setActiveModuleId(wikiModule.id);
-    }
     pushOutput(terminalWikiStory, "system");
   }, [pushOutput]);
 
@@ -555,11 +456,5 @@ export function useTerminalEngine(options: UseTerminalEngineOptions = {}) {
     handleSubmit,
     handleKeyDown,
     runCommand,
-    inputRef,
-    endRef,
-    activeModule,
-    modules: terminalModules,
-    styleSnapshot,
-    theme,
   };
 }

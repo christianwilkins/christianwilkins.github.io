@@ -21,4 +21,4 @@
   - Christian Wilkins
   - Software Consultant & Engineer
   - https://chriswiki.com
-  - Book a Call: https://cal.com/christianwilkins/book?duration=15
+  - Book a Call: https://calendar.google.com/calendar/appointments/schedules/AcZssZ1uWHHDYwrab_pBf9gG2XDuevL4Tiqh5DhW8fp0cF7Mexko_7T_DgVLHz8TaDpuWH5YFGE6qXCp
