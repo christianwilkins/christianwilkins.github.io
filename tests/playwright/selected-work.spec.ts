@@ -93,6 +93,8 @@ test("still previews wait for a gesture and can be paused independently", async 
 
 test("every project in the archive has artwork", async ({ page }) => {
   await page.goto("/projects");
+  // The interactive grid replaces the static HTML after the route bundle loads.
+  await expect(page.locator(".work-card video[src]").first()).toBeAttached();
   const images = page.locator(".work-card .project-art img");
   await expect(images).toHaveCount(8);
   for (const image of await images.all()) {
