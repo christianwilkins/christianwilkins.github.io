@@ -26,14 +26,14 @@ const films = [
     label: "Résumés tailored to a job posting",
     category: "Web app", role: "Full-stack development",
     story: "I built an editor that pulls requirements from a job posting and suggests rewrites for individual résumé bullets. You can review each change without losing the structure of your résumé.",
-    alt: "A highlight travels between lines on a stack of résumés as the pages fan out.",
+    alt: "A résumé editor combines two lines of experience into a single bullet and applies the suggested edit.",
   },
   {
     id: "recycleme", title: "RecycleMe",
     label: "Scan items for recycling",
     category: "Mobile app", role: "Mobile development",
     story: "Point your camera at an item to identify its material. I integrated a vision model into the Flutter app so it could classify objects on the phone and show recycling guidance.",
-    alt: "A scanner follows a rotating aluminum can inside a camera frame.",
+    alt: "RecycleMe scans an aluminum can, identifies the material and shows how to prepare it for recycling.",
   },
   {
     id: "ros2", title: "Autonomous car",
@@ -66,6 +66,8 @@ const films = [
 ];
 type Film = (typeof films)[number];
 const pairs = Array.from({ length: films.length / 2 }, (_, i) => films.slice(i * 2, i * 2 + 2));
+// The snap distance includes the gutter between groups, even on fractional layouts.
+const stride = (rail: HTMLElement) => (rail.scrollWidth - rail.clientWidth) / (pairs.length - 1);
 const media = (film: Film) => "/media/work/" + film.id;
 const still = () => document.documentElement.dataset.motion === "still" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -361,7 +363,7 @@ export function SelectedWork() {
     if (!film) return;
     const index = Math.floor(films.indexOf(film) / 2);
     if (home && track.current) {
-      track.current.scrollTo({ left: index * track.current.clientWidth, behavior: "instant" });
+      track.current.scrollTo({ left: index * stride(track.current), behavior: "instant" });
       setPage(index);
     }
     const art = cards.current?.querySelector<HTMLElement>(`[data-project="${film.id}"]`);
@@ -375,7 +377,7 @@ export function SelectedWork() {
   function turn(direction: number) {
     const rail = track.current!;
     const next = (page + direction + pairs.length) % pairs.length;
-    rail.scrollTo({ left: rail.clientWidth * next, behavior: still() ? "instant" : "smooth" });
+    rail.scrollTo({ left: stride(rail) * next, behavior: still() ? "instant" : "smooth" });
   }
 
   function path(id?: string) {
@@ -388,7 +390,7 @@ export function SelectedWork() {
     <div className="showcase" ref={cards}>
       <div className="work-track" ref={track} onScroll={home ? e => {
         const rail = e.currentTarget;
-        setPage(Math.round(rail.scrollLeft / rail.clientWidth));
+        setPage(Math.round(rail.scrollLeft / stride(rail)));
       } : undefined}>
         {pairs.map((pair, index) => (
           <div className="work-pair" key={pair[0].id} inert={home && page !== index}>
@@ -408,7 +410,7 @@ export function SelectedWork() {
         <button aria-label="Previous projects" onClick={() => turn(-1)}><PiArrowLeft /></button>
         <span aria-live="polite" aria-atomic="true">
           <span className="sr-only">Project group {page+1} of {pairs.length}</span>
-          {pairs.map((pair, index) => <i key={pair[0].id} data-current={page === index} />)}
+          <span aria-hidden="true">{page+1} / {pairs.length}</span>
         </span>
         <button aria-label="More projects" onClick={() => turn(1)}><PiArrowRight /></button>
       </div>}

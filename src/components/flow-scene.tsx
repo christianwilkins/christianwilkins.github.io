@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
-import { PiPauseFill, PiPlayFill } from "react-icons/pi";
 import { readStyle, subscribeStyle } from "@/lib/style-config";
 import { createWheelFlight } from "./wheel-flight";
 import type { createSoftwareGlass } from "./software-glass";
@@ -15,8 +14,6 @@ function smooth(value: number) {
 export function FlowScene() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
-  const pause = useRef(false);
   const [reduced, setReduced] = useState(false);
   const [workerFailed, setWorkerFailed] = useState(false);
   const [ready, setReady] = useState(false);
@@ -156,14 +153,15 @@ export function FlowScene() {
       if (!model) return;
       // Keep the desktop scene moving at 60 Hz between gestures. On touch
       // devices conserve power at rest. Input always runs at display cadence.
+      const animate = readStyle().motion === "full";
       const interacting = Math.abs(mx-x) + Math.abs(my-y) > .01;
       if (!scrolling && !force && !interacting && now-last < (desktop.matches ? 15 : 32)) {
-        if (!pause.current) request();
+        if (animate) request();
         return;
       }
       const delta = Math.min((now-last)/1000, .065);
       last = now;
-      if (!pause.current) {
+      if (animate) {
         const ease = 1 - Math.exp(-delta*9);
         time += delta*.64;
         x += (mx-x)*ease;
@@ -173,7 +171,7 @@ export function FlowScene() {
       draw();
       // Two live video textures are moving here already. Hold the glass
       // behind them at rest and wake it on the next scroll or style change.
-      if (!pause.current && (desktop.matches || travel !== 1)) request();
+      if (animate && (desktop.matches || travel !== 1)) request();
     }
     function request() {
       if (!disposed && !frame && !document.hidden && !covered) frame = requestAnimationFrame(render);
@@ -324,7 +322,7 @@ export function FlowScene() {
     };
   }, [still, workerFailed]);
 
-  useEffect(() => { wake.current(); }, [settings.palette, settings.shape, resolvedTheme]);
+  useEffect(() => { wake.current(); }, [settings.palette, settings.shape, settings.motion, resolvedTheme]);
 
   return (
     <>
@@ -333,13 +331,6 @@ export function FlowScene() {
       </div>
       <div className="scene-controls">
         <span aria-hidden="true">0{index+1} <i /> 05</span>
-        {ready && <button onClick={() => {
-          pause.current = !paused;
-          setPaused(!paused);
-          wake.current();
-        }} aria-label={paused ? "Play background animation" : "Pause background animation"}>
-          {paused ? <PiPlayFill /> : <PiPauseFill />}
-        </button>}
       </div>
     </>
   );

@@ -5,8 +5,7 @@ import { SelectedWork } from "@/components/projects/selected-work";
 import { FlowScene } from "@/components/flow-scene";
 import { thoughtPosts } from "@/data/thoughtsContent";
 import { designToCode, hireVsConsultant } from "@/data/featured-insights";
-import { email } from "@/data/contactData";
-import { BookCall, ContactLinks } from "@/components/contact-links";
+import { BookCall, ContactLinks, EmailLink } from "@/components/contact-links";
 import { siteConfig } from "@/data/siteConfig";
 
 export const metadata: Metadata = {
@@ -74,12 +73,16 @@ export default function Home() {
       </section>
       <section id="about" className="chapter">
         <div className="chapter-body biography">
-          <h2>About <em>me</em></h2>
-          <p>I help founders figure out what to build next. Then I work with their teams to ship it.</p>
-          <p>Based in the US, I work across product design, front-end engineering and AI automation. A typical project starts with a product review and a plan for the next two to six weeks.</p>
-          <div className="more-links">
-            <Link href="/consulting">Consulting <PiArrowUpRight /></Link>
-            <Link href="/about">More about me <PiArrowUpRight /></Link>
+          <img src="/assets/christian-wilkins.webp" alt="Christian Wilkins" loading="lazy" decoding="async"
+            width="900" height="822" />
+          <div>
+            <h2>About <em>me</em></h2>
+            <p>I help founders figure out what to build next. Then I work with their teams to ship it.</p>
+            <p>I’m based in the US. My work ranges from designing interfaces to building the group chat in Paira and an AI editor for résumés.</p>
+            <div className="more-links">
+              <Link href="/consulting">Consulting <PiArrowUpRight /></Link>
+              <Link href="/about">More about me <PiArrowUpRight /></Link>
+            </div>
           </div>
         </div>
       </section>
@@ -104,7 +107,7 @@ export default function Home() {
       <section id="contact" className="chapter">
         <div className="chapter-body invitation">
           <h2>Let’s <em>talk.</em></h2>
-          <a className="email" href={email.url}>{email.url.slice(7)} <PiArrowUpRight /></a>
+          <EmailLink />
           <div className="more-links">
             <BookCall label="Schedule 30 minutes" />
             <ContactLinks compact />

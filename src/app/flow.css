@@ -139,7 +139,7 @@ html:has(.one-page) { scroll-padding: 0; }
   letter-spacing: .08em;
   text-transform: uppercase;
 }
-.scroll-cue span, .scene-controls button {
+.scroll-cue span {
   width: 2.85rem;
   height: 2.85rem;
   display: grid;
@@ -148,11 +148,13 @@ html:has(.one-page) { scroll-padding: 0; }
   border: 1px solid var(--ghost);
   transition: background .18s, color .18s;
 }
-.scroll-cue:hover span, .scene-controls button:hover { color: var(--background); background: var(--foreground); }
+.scroll-cue:hover span { color: var(--background); background: var(--foreground); }
 .scene-controls {
   position: fixed;
   z-index: 2;
   right: var(--gutter);
+  min-height: 2.85rem;
+  pointer-events: none;
 }
 .scene-controls span { display: flex; align-items: center; gap: .8rem; }
 .scene-controls i { width: 4.8rem; height: 1px; background: var(--ghost); }
@@ -161,7 +163,7 @@ html:has(.one-page) { scroll-padding: 0; }
   transform-origin: left;
   transform: scaleX(var(--progress,.2));
 }
-.scene-controls button { background-color: color-mix(in srgb,var(--background) 34%,transparent); backdrop-filter: blur(16px); font-size: .94rem; }
+.one-page[data-section=work] .scene-controls { visibility: hidden; }
 
 .chapter h2 { font-size: clamp(4rem,7.6vw,9rem); line-height: 1; letter-spacing: -.052em; }
 .chapter h2 em { font-size: 1.08em; }
@@ -172,7 +174,21 @@ html:has(.one-page) { scroll-padding: 0; }
 }
 .section-head a, .more-links a:not(.action) { letter-spacing: -.025em; }
 .section-head a:hover, .more-links a:not(.action):hover, .outro a:hover, .email:hover { color: var(--signal); }
-.biography { width: min(49%,42rem); margin-right: 0; }
+.biography {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  align-items: center;
+  column-gap: 8%;
+}
+.biography img {
+  width: min(100%,48svh);
+  aspect-ratio: 4 / 5;
+  height: auto;
+  object-fit: cover;
+  border-radius: 1.35rem;
+  justify-self: center;
+  box-shadow: 0 1.4rem 5rem #09061533;
+}
 .biography p { font-size: clamp(1.1rem,1.32vw,1.65rem); letter-spacing: -.025em; max-width: 40ch; }
 .biography p:first-of-type { font-size: clamp(1.6rem,2.7vw,3.4rem); line-height: 1.22; letter-spacing: -.045em; margin-block: 2.4rem 1.55rem; text-wrap: balance; }
 .more-links { margin-top: 2.25rem; }
@@ -205,15 +221,15 @@ html:has(.one-page) { scroll-padding: 0; }
   .glass-scene { --poster: url("/assets/prism-mobile.webp"); }
   :root[data-shape=halo] .glass-scene { --poster: url("/assets/halo-mobile.webp"); }
   :root[data-shape=knot] .glass-scene { --poster: url("/assets/knot-mobile.webp"); }
-  .biography { width: 100%; }
-  .biography p:first-of-type { margin-top: 2rem; font-size: 1.9rem; }
+  .biography p:first-of-type { margin-block: 1.6rem 1.15rem; font-size: clamp(1.45rem,7vw,1.9rem); }
+  #about { padding-block: 6rem 4rem; }
   .story { grid-template-columns: 1fr auto; gap: .7rem; }
   .story small { grid-column: 1/-1; font-size: .65rem; }
   .scroll-cue { font-size: .62rem; gap: .72rem; }
   .scene-controls { gap: .8rem; }
   .scene-controls span { font-size: .64rem; gap: .5rem; }
   .scene-controls i { width: 2.1rem; }
-  .scene-controls button, .scroll-cue span { width: 2.55rem; height: 2.55rem; }
+  .scroll-cue span { width: 2.55rem; height: 2.55rem; }
   .more-links { gap: 1rem; flex-wrap: wrap; }
   .more-links .action { min-height: 2.6rem; font-size: .88rem; padding: .85rem; gap: .5rem; }
   .more-links .socials a { width: 2.4rem; }
@@ -270,12 +286,17 @@ html:has(.one-page) { scroll-padding: 0; }
 @media (max-width: 850px) {
   #about::before { background: color-mix(in srgb,var(--background) 79%,transparent); }
   #contact::before { background: linear-gradient(var(--frost) 50%,transparent 75%,var(--frost)); }
-  .biography { width: 100%; }
+  .biography { grid-template-columns: 1fr auto; max-width: 36rem; }
+  .biography > div { display: contents; }
+  .biography img {
+    grid-area: 1 / 2;
+    width: clamp(5rem,23vw,8rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+  .biography h2 { grid-area: 1 / 1; font-size: min(13vw,4.5rem); }
+  .biography :is(p,.more-links) { grid-column: 1 / -1; }
   .biography p:first-of-type { max-width: 27ch; }
-}
-@media (max-width: 720px) {
-  .one-page:is([data-section=work],[data-section=writing],[data-section=about]) .scene-controls { right: .45rem; bottom: .6rem; }
-  .one-page[data-section=work] .scene-controls button { background: var(--frost); }
 }
 @media (max-width: 520px) {
   .chapter#contact { padding-top: 2rem; }
@@ -305,7 +326,7 @@ html:has(.one-page) { scroll-padding: 0; }
 
 /* The software renderer handles shading in the canvas to reduce compositing. */
 html:has(.one-page[data-software]) body::after { display: none; }
-.one-page[data-software] :is(.masthead > nav,.tools > button,.scroll-cue span,.scene-controls button) {
+.one-page[data-software] :is(.masthead > nav,.tools > button,.scroll-cue span) {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   background-color: color-mix(in srgb,var(--background) 80%,transparent);
@@ -320,7 +341,7 @@ html:has(.one-page[data-software]) body::after { display: none; }
 @media (hover:none), (pointer:coarse) {
   .glass-scene { height:100lvh; bottom:auto; }
   html:has(.one-page) body::after { display:none; }
-  .one-page :is(.masthead > nav,.tools > button,.scroll-cue span,.scene-controls button) {
+  .one-page :is(.masthead > nav,.tools > button,.scroll-cue span) {
     backdrop-filter:none;
     -webkit-backdrop-filter:none;
     background-color:var(--frost);

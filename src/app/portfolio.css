@@ -348,7 +348,7 @@ html:has(dialog[open]) { overflow: hidden; }
 
 /* Thin highlights at the top and bottom keep the controls legible over glass. */
 .portfolio .masthead > nav, .portfolio .settings-button, .portfolio .menu-button,
-.portfolio .scene-controls button, .scroll-cue span, .portfolio dialog {
+.scroll-cue span, .portfolio dialog {
   background: linear-gradient(158deg,#ffffff1c,transparent 36%,#ffffff06 70%,#ffffff10),
     color-mix(in srgb,var(--background) 60%,transparent);
   border: 1px solid color-mix(in srgb,var(--foreground) 18%,transparent);
@@ -389,6 +389,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .preference { justify-content: space-between; margin-top: .85rem; }
 .preference div { padding: .22rem; gap: .16rem; background: color-mix(in srgb,var(--foreground) 9%,transparent); border-radius: 5rem; }
 .preference button { width: 5.25rem; color: var(--muted-foreground); }
+.preference[aria-label="Motion"] button { width: min(4.35rem,18vw); padding-inline: .25rem; }
 .preference [aria-pressed=true] { background: var(--foreground); color: var(--background); }
 @media (max-width: 720px) {
   .settings-panel { margin: auto auto max(1rem,env(safe-area-inset-bottom)); max-height: 90dvh; }

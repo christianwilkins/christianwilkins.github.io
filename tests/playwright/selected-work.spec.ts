@@ -121,6 +121,8 @@ test("all four groups play in place and return to their original cards", async (
     if (index && index % 2 === 0) await page.getByRole("button", { name: "More projects" }).click();
     const art = page.locator(`[data-project="${id}"]`);
     await expect(art).toBeInViewport({ ratio: .97 });
+    await expect(page.locator(".work-pages")).toContainText(`Project group ${Math.floor(index / 2) + 1} of 4`);
+    await expect(page.locator(".scene-controls")).toBeHidden();
     const preview = art.locator("video");
     await expect.poll(() => preview.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(.15);
     expect(await page.locator(".work-card video").evaluateAll(nodes =>
@@ -131,6 +133,8 @@ test("all four groups play in place and return to their original cards", async (
     const stage = page.locator(`dialog[data-film="${id}"]`);
     await expect(stage).toBeVisible();
     const player = stage.locator("video");
+    const size = await stage.locator(".work-frame").evaluate(el => [el.clientWidth, innerWidth]);
+    if (size[1] <= 640) expect(size[0]).toBe(size[1]);
     expect(await player.evaluate((node, original) => node === original, video)).toBe(true);
     await expect.poll(() => player.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(before);
     await expect(player).toHaveAttribute("src", "/media/work/" + id + ".mp4");

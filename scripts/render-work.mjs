@@ -3,7 +3,7 @@
 import { chromium } from "playwright";
 import { build } from "esbuild";
 import { once } from "node:events";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 const ids = ["resume-tailor", "recycleme", "ros2", "configura", "jpmorgan", "portfolio"];
 const requested = process.argv.slice(2);
@@ -13,6 +13,11 @@ try {
   for (const id of ids.filter((id) => !requested.length || requested.includes(id))) {
     const page = await browser.newPage();
     await page.addScriptTag({ content: bundle.outputFiles[0].text });
+    const font = readFileSync("node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2");
+    await page.evaluate(async (src) => {
+      const face = new FontFace("Geist", src, { weight: "100 900" });
+      document.fonts.add(await face.load());
+    }, "url(data:font/woff2;base64," + font.toString("base64") + ")");
     await page.evaluate((id) => {
       window.frame = window.prepare(id);
     }, id);

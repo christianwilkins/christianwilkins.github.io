@@ -11,7 +11,7 @@ export const styleOptions = {
     { id: "knot", name: "Knot" },
   ],
   palette: presets,
-  motion: [{ id: "full", name: "Auto" }, { id: "still", name: "Still" }],
+  motion: [{ id: "full", name: "Auto" }, { id: "scroll", name: "Scroll" }, { id: "still", name: "Still" }],
 } as const;
 
 export type StyleSettingKey = keyof typeof styleOptions;
@@ -51,7 +51,8 @@ export function restoreStyle() {
     next.shape = styleOptions.shape.find(p => p.id === shape)?.id ?? defaults.shape;
     const palette = localStorage.getItem("style.palette");
     next.palette = presets.find(p => p.id === palette)?.id ?? defaults.palette;
-    if (localStorage.getItem("style.motion") === "still") next.motion = "still";
+    const motion = localStorage.getItem("style.motion");
+    next.motion = styleOptions.motion.find(p => p.id === motion)?.id ?? defaults.motion;
   } catch {
     // Storage may be disabled in a private browser.
   }

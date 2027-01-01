@@ -48,8 +48,8 @@ test("3D objects change live, persist independently of finish and reset", async 
   await page.goto("/");
   const canvas = page.locator(".glass-scene canvas");
   await expect(canvas).toHaveAttribute("data-ready", "true", { timeout: 12000 });
-  await page.getByRole("button", { name: "Pause background animation" }).click();
   await openAppearance(page);
+  await page.getByRole("button", { name: "Scroll", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Style settings" });
   const shapes = dialog.getByRole("group", { name: "3D object" });
   await expect(shapes.getByRole("button")).toHaveCount(3);
@@ -166,8 +166,16 @@ test("the scene animates and follows scrolling without WebGL", async ({ page, is
   const first = await sample();
   expect(first).toBeGreaterThan(0);
   await expect.poll(sample).not.toBe(first);
-  await page.getByRole("button", { name: "Pause background animation" }).click();
+  await openAppearance(page);
+  await page.getByRole("button", { name: "Scroll", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "scroll");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "scroll");
+  await expect(canvas).toHaveAttribute("data-ready", "true");
   const paused = await sample();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await sample()).toBe(paused);
   await page.getByRole("link", { name: "Scroll to explore" }).click();
   // On touch the browser animates each chapter as a single scrolling layer.
   await expect(page.locator(isMobile ? "#work" : "#work .chapter-body")).toHaveCSS("opacity", "1");

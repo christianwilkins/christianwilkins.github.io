@@ -7,7 +7,7 @@ test("booking and direct email use Forgepeak throughout the portfolio", async ({
   await expect(booking).toHaveAttribute("href", /^https:\/\/calendar\.google\.com\/calendar\/appointments\/schedules\//);
   const url = await booking.getAttribute("href");
   const email = "mailto:christian@forgepeakventures.com";
-  await expect(page.getByRole("link", { name: "Email", exact: true })).toHaveAttribute("href", email);
+  await expect(page.locator('#contact a[href^="mailto:"]')).toHaveAttribute("href", email);
 
   await page.goto("/contact");
   await expect(page.locator("main a").filter({ hasText: /book a call/i })).toHaveAttribute("href", url!);
@@ -80,8 +80,8 @@ test("the portfolio uses native section links and an optional animated scene", a
   const scene = home.locator("canvas");
   await expect(home.locator(".chapter")).toHaveCount(5);
   await expect(scene).toHaveAttribute("data-ready", "true", { timeout: 12000 });
-  await page.getByRole("button", { name: "Pause background animation" }).click();
-  await page.getByRole("button", { name: "Play background animation" }).click();
+  await expect(home.locator(".scene-controls button")).toHaveCount(0);
+  await expect(home.locator("#about img")).toHaveAttribute("alt", "Christian Wilkins");
   for (const label of ["Work", "About", "Writing", "Contact"]) {
     if (isMobile) await page.getByRole("button", { name: "Open navigation menu" }).click();
     await page.getByRole("navigation", { name: isMobile ? "Mobile navigation" : "Main navigation" })

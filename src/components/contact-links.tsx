@@ -1,5 +1,5 @@
 import { PiArrowUpRight, PiCalendarBlank, PiEnvelopeSimple, PiGithubLogo, PiLinkedinLogo, PiXLogo } from "react-icons/pi";
-import { booking, contactLinks, type ContactLink } from "@/data/contactData";
+import { booking, email, contactLinks, type ContactLink } from "@/data/contactData";
 import { trackEvent } from "@/lib/analytics";
 
 const icons = {
@@ -27,6 +27,10 @@ function linkProps(link: ContactLink) {
   };
 }
 
+export function EmailLink() {
+  return <a className="email" {...linkProps(email)}>{email.url.slice(7)} <PiArrowUpRight /></a>;
+}
+
 export function BookCall({ label = "Book a call" }: { label?: string }) {
   return <a {...linkProps(booking)} className="action">{label} <PiArrowUpRight size={18} /></a>;
 }
@@ -35,7 +39,7 @@ export function ContactLinks({ compact = false }: { compact?: boolean }) {
   return (
     <div className={compact ? "socials" : "contact-list"}>
       {contactLinks.map(link => {
-        if (compact && !["github", "linkedin", "email"].includes(link.id)) return null;
+        if (compact && !["github", "linkedin"].includes(link.id)) return null;
         const Icon = icons[link.id];
         const label = link.id === "email" ? link.url.slice(7) : link.label;
         return (

@@ -1,3 +1,4 @@
+import { productDemo } from "./product-demos.mjs";
 import * as T from "three";
 import { RoundedBoxGeometry as R } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -5,6 +6,8 @@ import { createRibbon } from "../src/components/ribbon";
 const width = 960,
   height = 816;
 window.prepare = (id) => {
+  if (id === "resume-tailor") return productDemo(id, width, height);
+  const scan = id === "recycleme" && productDemo(id, width, height);
   if (id === "portfolio") {
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2", { alpha: true, preserveDrawingBuffer: true, antialias: true });
@@ -87,75 +90,6 @@ window.prepare = (id) => {
     target = [0, 0, 0],
     base = -1.7,
     bg = 0xaa88de;
-  if (id === "resume-tailor") {
-    dir = [3, 7, 4.3];
-    H = 4.35;
-    base = -0.55;
-    bg = 0x9575f0;
-    const purple = mat(0x6738f3, 0.45, 0.22);
-    for (let k = 2; k >= 0; k--)
-      box(2.46, 0.076, 3.1, [white, purple, mat(0xded9ff)][k], 0, -0.17 * k, 0, 0.04).rotation.y = -0.105 * k;
-    const ink = mat(0x25253f),
-      muted = mat(0x9894ab);
-    cyl(0.284, 0.03, purple, -0.7, 0.066, -0.98);
-    sphere(0.078, white, -0.7, 0.09, -1.035).scale.y = 0.18;
-    sphere(0.13, white, -0.7, 0.09, -0.869).scale.set(1, 0.1, 0.52);
-    box(1.06, 0.04, 0.12, ink, 0.26, 0.066, -1.06);
-    box(0.78, 0.025, 0.056, muted, 0.12, 0.066, -0.865);
-    for (let k = 0; k < 2; k++) {
-      let z = -0.475 + 0.9 * k;
-      box(0.62, 0.03, 0.085, ink, -0.63, 0.058, z);
-      for (let i = 0; i < 3; i++) {
-        let w = [1.83, 1.73, 1.2][i];
-        box(w, 0.026, 0.048, muted, w / 2 - 0.94, 0.06, z + 0.197 + i * 0.151);
-      }
-    }
-    const highlight = box(
-      1.99,
-      0.032,
-      0.145,
-      mat(0x8856f7, 0.25, 0.2, { transparent: true, opacity: 0.57 }),
-      -0.019,
-      0.103,
-      -0.285,
-    );
-    const spark = (x, y, z, r, m) => {
-      const sh = new T.Shape();
-      sh.moveTo(0, -r);
-      for (let i = 0; i < 4; i++) {
-        let a = (i * pi) / 2;
-        sh.quadraticCurveTo(
-          (Math.sin(a) + Math.cos(a)) * r * 0.16,
-          (Math.sin(a) - Math.cos(a)) * r * 0.16,
-          Math.cos(a) * r,
-          Math.sin(a) * r,
-        );
-      }
-      let a = obj(
-        new T.ExtrudeGeometry(sh, { depth: 0.12, bevelSegments: 6, bevelSize: 0.045, bevelThickness: 0.04 }),
-        m,
-        x,
-        y,
-        z,
-      );
-      a.rotation.x = -pi / 2;
-    };
-    motions.push((t, a) => {
-      const cycle = (1 - Math.cos(a)) / 2;
-      g.children.slice(0, 2).forEach((page, i) => {
-        page.rotation.y = -(2 - i) * (0.105 + 0.24 * cycle);
-      });
-      highlight.position.z = -0.285 + 0.9 * cycle;
-      highlight.scale.x = 0.89 + 0.11 * Math.cos(6 * a);
-      g.children.slice(-2).forEach((star, i) => {
-        star.rotation.z = (i ? 1 : -1) * a;
-        star.position.y = 0.32 + 0.14 * Math.sin(2 * a + i);
-        star.scale.setScalar(0.87 + 0.18 * Math.cos(a * 3 + i));
-      });
-    });
-    spark(1.05, 0.235, 0.47, 0.62, purple);
-    spark(1.48, 0.24, -0.14, 0.19, mat(0xffc731, 0.58, 0.26));
-  }
   if (id === "recycleme") {
     dir = [0, 1.6, 6];
     base = -2.02;
@@ -215,25 +149,12 @@ window.prepare = (id) => {
       0,
       0,
     ).castShadow = false;
-    g.rotation.set(0.21, 0.08, -0.39);
-    const beam = box(3.16, 0.014, 0.018, flat(0xddffcb), 0, 0, 1.34, 0.009, scene);
-    const streak = box(3.16, 0.08, 0.018, flat(0xc5ffd2, 0.26), 0, 0, 1.34, 0.009, scene);
+    H = 5.12;
+    g.position.x = 1.16;
     motions.push((t, a) => {
-      g.rotation.set(
-        0.21 + 0.19 * Math.sin(a),
-        0.08 + 2 * pi * (t - Math.sin(a) / (2 * pi)),
-        -0.39 * Math.cos(a),
-      );
-      g.position.y = 0.102 * Math.sin(a * 2);
-      beam.position.y = 0.95 * Math.sin(2 * a) + 0.28;
-      streak.position.y = beam.position.y - 0.034;
+      g.rotation.set(.16 + .15 * Math.sin(a), .48 * Math.sin(a), -.17 - .18 * Math.cos(a));
+      g.position.y = .07 * Math.sin(a * 2);
     });
-    const scan = flat(0xd5ffc7);
-    for (const a of [-1, 1])
-      for (const b of [-1, 1]) {
-        box(0.38, 0.047, 0.05, scan, a * 1.5, b * 1.14, 1.3, 0.024, scene);
-        box(0.047, 0.38, 0.05, scan, a * 1.665, b * 1.14 + 0.185, 1.3, 0.024, scene);
-      }
   }
   if (id === "ros2") {
     H = 4.14;
@@ -451,6 +372,6 @@ window.prepare = (id) => {
     c.lookAt(...target);
     for (const motion of motions) motion(t, a);
     renderer.render(scene, c);
-    return renderer.domElement;
+    return scan ? scan(t, renderer.domElement) : renderer.domElement;
   };
 };

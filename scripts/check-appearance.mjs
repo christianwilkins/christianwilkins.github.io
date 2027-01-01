@@ -35,7 +35,7 @@ for (const profile of profiles.length ? profiles : ["desktop", "mobile", "softwa
       };
     });
     await page.goto(url);
-    for (const motion of ["full", "still"])
+    for (const motion of ["full", "scroll", "still"])
     for (const shape of ["ribbon", "halo", "knot"])
     for (const palette of ["prism", "tide", "silver"])
     for (const theme of ["dark", "light"]) {
@@ -48,7 +48,7 @@ for (const profile of profiles.length ? profiles : ["desktop", "mobile", "softwa
           history.scrollRestoration = "manual";
         }, row);
         await page.reload({ waitUntil: "domcontentloaded" });
-        await page.waitForSelector('canvas[data-ready="' + (motion === "full") + '"]', { state: "attached" });
+        await page.waitForSelector('canvas[data-ready="' + (motion !== "still") + '"]', { state: "attached" });
         await page.waitForSelector('.one-page[data-section="intro"]');
         const actual = await page.evaluate(async () => {
           await document.fonts.ready;
