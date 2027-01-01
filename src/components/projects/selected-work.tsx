@@ -25,14 +25,14 @@ const films = [
     id: "resume-tailor", title: "Resume Tailor AI",
     label: "Résumés tailored to a job posting",
     category: "Web app", role: "Full-stack development",
-    story: "I built an editor that pulls requirements from a job posting and suggests rewrites for individual résumé bullets. You can review each change without losing the structure of your résumé.",
+    story: "I built an editor that reads a job posting and suggests résumé edits one bullet at a time. You choose which changes to keep.",
     alt: "A résumé editor combines two lines of experience into a single bullet and applies the suggested edit.",
   },
   {
     id: "recycleme", title: "RecycleMe",
     label: "Scan items for recycling",
     category: "Mobile app", role: "Mobile development",
-    story: "Point your camera at an item to identify its material. I integrated a vision model into the Flutter app so it could classify objects on the phone and show recycling guidance.",
+    story: "I added on-device vision to this Flutter app. Point the camera at an item to see what it’s made of and how to recycle it.",
     alt: "RecycleMe scans an aluminum can, identifies the material and shows how to prepare it for recycling.",
   },
   {
@@ -53,7 +53,7 @@ const films = [
     id: "jpmorgan", title: "JPMorgan Chase",
     label: "Developer tools and automation",
     category: "Developer tools", role: "Engineering intern",
-    story: "During my internship, I automated repetitive setup and delivery steps for engineers. I also cleaned up the internal tools and documented how to maintain them.",
+    story: "I automated setup and delivery tasks for engineers and documented how to maintain the internal tools.",
     alt: "Three blue layers of a developer toolkit separate and line up again beneath a code symbol.",
   },
   {
@@ -298,6 +298,8 @@ function ProjectView({ film, cards, close, next }: {
   useLayoutEffect(() => {
     const dialog = panel.current!;
     dialog.showModal();
+    // Start on the project itself instead of highlighting Back after a tap.
+    if (matchMedia("(pointer:coarse)").matches) dialog.focus({ preventScroll: true });
     fly(dialog, cards.current, false);
     return () => dialog.close();
   }, [cards]);
